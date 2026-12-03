@@ -1,0 +1,22 @@
+[
+  {
+    "id": "n1",
+    "query": "canteen la fan sathham varudhu",
+    "machine_id": ""
+  },
+  {
+    "id": "n2",
+    "query": "printer la paper jam aagudhu",
+    "machine_id": ""
+  },
+  {
+    "id": "n3",
+    "query": "office AC la thanni ozhugudhu",
+    "machine_id": ""
+  },
+  {
+    "id": "n4",
+    "query": "forklift tyre puncture aagiduchu",
+    "machine_id": ""
+  }
+]

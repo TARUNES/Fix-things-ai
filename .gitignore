@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+
+# Local runtime data (file store, uploaded documents, reports)
+var/
+reports/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

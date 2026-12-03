@@ -1,0 +1,54 @@
+[
+  {
+    "id": "murugan",
+    "name": "Murugan",
+    "whatsapp_number": "+910000000001",
+    "telegram_chat_id": "",
+    "skills": [
+      "cnc",
+      "hydraulic"
+    ],
+    "on_shift": true
+  },
+  {
+    "id": "selvi",
+    "name": "Selvi",
+    "whatsapp_number": "+910000000002",
+    "telegram_chat_id": "",
+    "skills": [
+      "cnc"
+    ],
+    "on_shift": true
+  },
+  {
+    "id": "karthik",
+    "name": "Karthik",
+    "whatsapp_number": "+910000000003",
+    "telegram_chat_id": "",
+    "skills": [
+      "hydraulic"
+    ],
+    "on_shift": true
+  },
+  {
+    "id": "anbu",
+    "name": "Anbu",
+    "whatsapp_number": "+910000000004",
+    "telegram_chat_id": "",
+    "skills": [
+      "loom"
+    ],
+    "on_shift": true
+  },
+  {
+    "id": "lakshmi",
+    "name": "Lakshmi",
+    "whatsapp_number": "+910000000005",
+    "telegram_chat_id": "",
+    "skills": [
+      "loom",
+      "hydraulic"
+    ],
+    "on_shift": true
+  }
+]

@@ -1,0 +1,200 @@
+27/08/25, 06:03 - Priya: CNC 1 X axis servo romba soodu, alarm 414 varudhu
+27/08/25, 06:10 - Karthik: Fan filter dust adachirukkum. Fan sutthudha paaru
+27/08/25, 06:17 - Priya: Fan slow ah sutthudhu
+27/08/25, 06:24 - Karthik: Fan maathidu, filter um clean pannu
+27/08/25, 06:31 - Karthik: Maathitten, temperature normal ah irukku
+27/08/25, 18:03 - Ravi: CNC 1 la coolant pump kitta leak aagudhu, kila thanni nikkudhu
+27/08/25, 18:10 - Karthik: Pump seal pochu pola irukku. Shaft kitta paaru, ozhugudha?
+27/08/25, 18:17 - Ravi: Aamaam shaft kitta irundhu thaan ozhugudhu
+27/08/25, 18:24 - Karthik: Seal 22mm maathanum, manual page 41 la procedure irukku
+27/08/25, 18:31 - Karthik: Seal maathitten. Leak illa, coolant level normal
+31/08/25, 08:03 - Suresh: CNC 5 lube low alarm varudhu, axis la grinding sathham
+31/08/25, 08:10 - Karthik: Lube line la leak irukkum. Fitting paaru
+31/08/25, 08:17 - Suresh: Fitting la crack irukku, oil ozhugudhu
+31/08/25, 08:24 - Karthik: Fitting maathi reservoir fill pannu, line bleed pannu
+31/08/25, 08:31 - Karthik: Done, lube pressure normal
+01/09/25, 17:03 - Priya: CNC 1 chuck pressure kammi aagudhu, job loose aagudhu
+01/09/25, 17:10 - Lakshmi: Accumulator charge poirukkum
+01/09/25, 17:17 - Priya: Pressure gauge 20 bar dhaan kaattudhu
+01/09/25, 17:24 - Lakshmi: Nitrogen charge pannu, leak check pannu
+01/09/25, 17:31 - Lakshmi: Charge pannitten, pressure hold aagudhu
+25/09/25, 06:03 - Priya: Hydraulic Press 2 pressure set value ku varala, 110 bar dhaan
+25/09/25, 06:10 - Lakshmi: Relief valve spring weak ah irukkum
+25/09/25, 06:17 - Priya: Valve la hissing sathham varudhu
+25/09/25, 06:24 - Lakshmi: Relief valve cartridge maathi 180 bar set pannu
+25/09/25, 06:31 - Lakshmi: Maathitten, pressure 180 varudhu
+10/11/25, 20:03 - Ravi: CNC 1 chip conveyor nikkudhu, motor trip aagudhu
+10/11/25, 20:10 - Murugan: Chips suthikittu irukkum. Shear pin paaru
+10/11/25, 20:17 - Ravi: Shear pin odanjirukku
+10/11/25, 20:24 - Murugan: Pudhu pin podu, chain tension um paaru
+10/11/25, 20:31 - Murugan: Pin maathitten, conveyor odudhu
+23/11/25, 06:03 - Suresh: CNC 3 lube low alarm varudhu, axis la grinding sathham
+23/11/25, 06:10 - Lakshmi: Lube line la leak irukkum. Fitting paaru
+23/11/25, 06:17 - Suresh: Fitting la crack irukku, oil ozhugudhu
+23/11/25, 06:24 - Lakshmi: Fitting maathi reservoir fill pannu, line bleed pannu
+23/11/25, 06:31 - Lakshmi: Done, lube pressure normal
+15/12/25, 14:03 - Kumar: CNC 1 chip conveyor nikkudhu, motor trip aagudhu
+15/12/25, 14:10 - Lakshmi: Chips suthikittu irukkum. Shear pin paaru
+15/12/25, 14:17 - Kumar: Shear pin odanjirukku
+15/12/25, 14:24 - Lakshmi: Pudhu pin podu, chain tension um paaru
+15/12/25, 14:31 - Lakshmi: Pin maathitten, conveyor odudhu
+17/12/25, 08:03 - Suresh: Loom 1 thaanaa nikkudhu, weft break nu kaattudhu aana break illa
+17/12/25, 08:10 - Anbu: Sensor la dust irukkum. Connector um paaru
+17/12/25, 08:17 - Suresh: Connector konjam loose
+17/12/25, 08:24 - Anbu: Lens clean pannu, connector tight pannu, calibrate pannu
+17/12/25, 08:31 - Anbu: Done, false stop illa
+18/12/25, 11:03 - Ravi: Hydraulic Press 1 pressure set value ku varala, 110 bar dhaan
+18/12/25, 11:10 - Karthik: Relief valve spring weak ah irukkum
+18/12/25, 11:17 - Ravi: Valve la hissing sathham varudhu
+18/12/25, 11:24 - Karthik: Relief valve cartridge maathi 180 bar set pannu
+18/12/25, 11:31 - Karthik: Maathitten, pressure 180 varudhu
+19/12/25, 09:03 - Ravi: Loom 1 thaanaa nikkudhu, weft break nu kaattudhu aana break illa
+19/12/25, 09:10 - Karthik: Sensor la dust irukkum. Connector um paaru
+19/12/25, 09:17 - Ravi: Connector konjam loose
+19/12/25, 09:24 - Karthik: Lens clean pannu, connector tight pannu, calibrate pannu
+19/12/25, 09:31 - Karthik: Done, false stop illa
+11/01/26, 11:03 - Suresh: CNC 8 la coolant pump kitta leak aagudhu, kila thanni nikkudhu
+11/01/26, 11:10 - Murugan: Pump seal pochu pola irukku. Shaft kitta paaru, ozhugudha?
+11/01/26, 11:17 - Suresh: Aamaam shaft kitta irundhu thaan ozhugudhu
+11/01/26, 11:24 - Murugan: Seal 22mm maathanum, manual page 41 la procedure irukku
+11/01/26, 11:31 - Murugan: Seal maathitten. Leak illa, coolant level normal
+12/01/26, 17:03 - Priya: CNC 1 chuck pressure kammi aagudhu, job loose aagudhu
+12/01/26, 17:10 - Lakshmi: Accumulator charge poirukkum
+12/01/26, 17:17 - Priya: Pressure gauge 20 bar dhaan kaattudhu
+12/01/26, 17:24 - Lakshmi: Nitrogen charge pannu, leak check pannu
+12/01/26, 17:31 - Lakshmi: Charge pannitten, pressure hold aagudhu
+16/01/26, 19:03 - Suresh: Hydraulic Press 2 cylinder thaanaa keezhe irangudhu
+16/01/26, 19:10 - Selvi: Piston seal bypass aagudhu pola
+16/01/26, 19:17 - Suresh: Hold pannina 5 mm drift aagudhu
+16/01/26, 19:24 - Selvi: Seal kit maathanum, bore um paaru
+16/01/26, 19:31 - Selvi: Seal kit maathitten, drift illa
+20/01/26, 20:03 - Suresh: CNC 5 X axis servo romba soodu, alarm 414 varudhu
+20/01/26, 20:10 - Selvi: Fan filter dust adachirukkum. Fan sutthudha paaru
+20/01/26, 20:17 - Suresh: Fan slow ah sutthudhu
+20/01/26, 20:24 - Selvi: Fan maathidu, filter um clean pannu
+20/01/26, 20:31 - Selvi: Maathitten, temperature normal ah irukku
+02/02/26, 08:03 - Priya: CNC 3 lube low alarm varudhu, axis la grinding sathham
+02/02/26, 08:10 - Murugan: Lube line la leak irukkum. Fitting paaru
+02/02/26, 08:17 - Priya: Fitting la crack irukku, oil ozhugudhu
+02/02/26, 08:24 - Murugan: Fitting maathi reservoir fill pannu, line bleed pannu
+02/02/26, 08:31 - Murugan: Done, lube pressure normal
+28/02/26, 18:03 - Kumar: Loom 5 la warp thread adikadi aruthu pogudhu
+28/02/26, 18:10 - Anbu: Reed la damage irukkum. Oru zone la mattum dhaana?
+28/02/26, 18:17 - Kumar: Aamaam, left side la mattum
+28/02/26, 18:24 - Anbu: Reed section maathu, heddle um paaru
+28/02/26, 18:31 - Anbu: Maathitten, break kammi aachu
+11/03/26, 08:03 - Suresh: CNC 3 la coolant pump kitta leak aagudhu, kila thanni nikkudhu
+11/03/26, 08:10 - Karthik: Pump seal pochu pola irukku. Shaft kitta paaru, ozhugudha?
+11/03/26, 08:17 - Suresh: Aamaam shaft kitta irundhu thaan ozhugudhu
+11/03/26, 08:24 - Karthik: Seal 22mm maathanum, manual page 41 la procedure irukku
+11/03/26, 08:31 - Karthik: Seal maathitten. Leak illa, coolant level normal
+11/03/26, 19:03 - Ravi: CNC 3 la tool change appo tool keezhe vizhudhu
+11/03/26, 19:10 - Anbu: ATC arm alignment poirukkum. Gripper spring um paaru
+11/03/26, 19:17 - Ravi: Spring konjam loose ah irukku
+11/03/26, 19:24 - Anbu: Spring maathi arm position re-teach pannu
+11/03/26, 19:31 - Anbu: Done, ippo tool nalla sit aagudhu
+12/03/26, 09:03 - Ravi: Hydraulic Press 2 pump la whining sathham, oil la nurai varudhu
+12/03/26, 09:10 - Anbu: Suction strainer adachirukkum. Oil level um paaru
+12/03/26, 09:17 - Ravi: Oil level kammi dhaan
+12/03/26, 09:24 - Anbu: Strainer maathi oil top up pannu, air bleed pannu
+12/03/26, 09:31 - Anbu: Done, sathham illa
+25/04/26, 11:03 - Suresh: Hydraulic Press 1 pump la whining sathham, oil la nurai varudhu
+25/04/26, 11:10 - Anbu: Suction strainer adachirukkum. Oil level um paaru
+25/04/26, 11:17 - Suresh: Oil level kammi dhaan
+25/04/26, 11:24 - Anbu: Strainer maathi oil top up pannu, air bleed pannu
+25/04/26, 11:31 - Anbu: Done, sathham illa
+03/05/26, 09:03 - Kumar: CNC 3 la tool change appo tool keezhe vizhudhu
+03/05/26, 09:10 - Selvi: ATC arm alignment poirukkum. Gripper spring um paaru
+03/05/26, 09:17 - Kumar: Spring konjam loose ah irukku
+03/05/26, 09:24 - Selvi: Spring maathi arm position re-teach pannu
+03/05/26, 09:31 - Selvi: Done, ippo tool nalla sit aagudhu
+07/05/26, 12:03 - Ravi: Loom 2 la warp thread adikadi aruthu pogudhu
+07/05/26, 12:10 - Selvi: Reed la damage irukkum. Oru zone la mattum dhaana?
+07/05/26, 12:17 - Ravi: Aamaam, left side la mattum
+07/05/26, 12:24 - Selvi: Reed section maathu, heddle um paaru
+07/05/26, 12:31 - Selvi: Maathitten, break kammi aachu
+20/05/26, 19:03 - Kumar: Hydraulic Press 1 pump la whining sathham, oil la nurai varudhu
+20/05/26, 19:10 - Karthik: Suction strainer adachirukkum. Oil level um paaru
+20/05/26, 19:17 - Kumar: Oil level kammi dhaan
+20/05/26, 19:24 - Karthik: Strainer maathi oil top up pannu, air bleed pannu
+20/05/26, 19:31 - Karthik: Done, sathham illa
+17/06/26, 11:03 - Ravi: Loom 2 brake slip aagudhu, stop pannaalum konjam odudhu
+17/06/26, 11:10 - Karthik: Brake pad pochu pola. Oil patta?
+17/06/26, 11:17 - Ravi: Konjam oil irukku disc la
+17/06/26, 11:24 - Karthik: Pad maathi disc degrease pannu
+17/06/26, 11:31 - Karthik: Done, brake nalla pidikkudhu
+25/06/26, 11:03 - Priya: Loom 5 la rapier belt slip aagudhu, pick miss aagudhu
+25/06/26, 11:10 - Lakshmi: Belt glaze aagiirukkum, tension paaru
+25/06/26, 11:17 - Priya: Tension kammi, belt shiny ah irukku
+25/06/26, 11:24 - Lakshmi: Pudhu belt podu, tension set pannu
+25/06/26, 11:31 - Lakshmi: Belt maathitten, pick miss illa
+25/06/26, 20:03 - Ravi: Loom 5 la rapier belt slip aagudhu, pick miss aagudhu
+25/06/26, 20:10 - Murugan: Belt glaze aagiirukkum, tension paaru
+25/06/26, 20:17 - Ravi: Tension kammi, belt shiny ah irukku
+25/06/26, 20:24 - Murugan: Pudhu belt podu, tension set pannu
+25/06/26, 20:31 - Murugan: Belt maathitten, pick miss illa
+09/07/26, 15:03 - Kumar: CNC 3 la tool change appo tool keezhe vizhudhu
+09/07/26, 15:10 - Selvi: ATC arm alignment poirukkum. Gripper spring um paaru
+09/07/26, 15:17 - Kumar: Spring konjam loose ah irukku
+09/07/26, 15:24 - Selvi: Spring maathi arm position re-teach pannu
+09/07/26, 15:31 - Selvi: Done, ippo tool nalla sit aagudhu
+13/07/26, 07:03 - Kumar: CNC 3 la spindle la vibration romba irukku, sathham um varudhu
+13/07/26, 07:10 - Murugan: Bearing pochu pola irukku. High rpm la vibrate aagudha?
+13/07/26, 07:17 - Kumar: Aamaam, 8000 rpm ku mela romba vibrate aagudhu
+13/07/26, 07:24 - Murugan: Spindle bearing 7010 maathanum. Stock check pannu, naan vaaren
+13/07/26, 07:31 - Murugan: Bearing maathitten, preload set pannitten. Ippo vibration illa
+15/07/26, 17:03 - Priya: Hydraulic Press 2 hose la hot oil leak, spray aagudhu!
+15/07/26, 17:10 - Karthik: Udane machine stop pannu, pakkam pogaadha. Supervisor ku sollu
+15/07/26, 17:17 - Priya: Stop pannitten, pressure release pannitten
+15/07/26, 17:24 - Karthik: Hose maathanum, authorised technician mattum maathanum
+15/07/26, 17:31 - Karthik: Hose maathitten, clamp pottu route sari pannitten
+20/07/26, 15:03 - Kumar: Hydraulic Press 2 hose la hot oil leak, spray aagudhu!
+20/07/26, 15:10 - Anbu: Udane machine stop pannu, pakkam pogaadha. Supervisor ku sollu
+20/07/26, 15:17 - Kumar: Stop pannitten, pressure release pannitten
+20/07/26, 15:24 - Anbu: Hose maathanum, authorised technician mattum maathanum
+20/07/26, 15:31 - Anbu: Hose maathitten, clamp pottu route sari pannitten
+26/07/26, 20:03 - Ravi: Hydraulic Press 2 cylinder thaanaa keezhe irangudhu
+26/07/26, 20:10 - Anbu: Piston seal bypass aagudhu pola
+26/07/26, 20:17 - Ravi: Hold pannina 5 mm drift aagudhu
+26/07/26, 20:24 - Anbu: Seal kit maathanum, bore um paaru
+26/07/26, 20:31 - Anbu: Seal kit maathitten, drift illa
+13/08/26, 06:03 - Suresh: CNC 5 chuck pressure kammi aagudhu, job loose aagudhu
+13/08/26, 06:10 - Karthik: Accumulator charge poirukkum
+13/08/26, 06:17 - Suresh: Pressure gauge 20 bar dhaan kaattudhu
+13/08/26, 06:24 - Karthik: Nitrogen charge pannu, leak check pannu
+13/08/26, 06:31 - Karthik: Charge pannitten, pressure hold aagudhu
+06/09/26, 14:03 - Priya: Hydraulic Press 2 hose la hot oil leak, spray aagudhu!
+06/09/26, 14:10 - Murugan: Udane machine stop pannu, pakkam pogaadha. Supervisor ku sollu
+06/09/26, 14:17 - Priya: Stop pannitten, pressure release pannitten
+06/09/26, 14:24 - Murugan: Hose maathanum, authorised technician mattum maathanum
+06/09/26, 14:31 - Murugan: Hose maathitten, clamp pottu route sari pannitten
+19/09/26, 12:03 - Suresh: CNC 5 X axis servo romba soodu, alarm 414 varudhu
+19/09/26, 12:10 - Karthik: Fan filter dust adachirukkum. Fan sutthudha paaru
+19/09/26, 12:17 - Suresh: Fan slow ah sutthudhu
+19/09/26, 12:24 - Karthik: Fan maathidu, filter um clean pannu
+19/09/26, 12:31 - Karthik: Maathitten, temperature normal ah irukku
+03/10/26, 15:03 - Ravi: Loom 5 brake slip aagudhu, stop pannaalum konjam odudhu
+03/10/26, 15:10 - Karthik: Brake pad pochu pola. Oil patta?
+03/10/26, 15:17 - Ravi: Konjam oil irukku disc la
+03/10/26, 15:24 - Karthik: Pad maathi disc degrease pannu
+03/10/26, 15:31 - Karthik: Done, brake nalla pidikkudhu
+09/10/26, 17:03 - Kumar: Hydraulic Press 1 pressure set value ku varala, 110 bar dhaan
+09/10/26, 17:10 - Murugan: Relief valve spring weak ah irukkum
+09/10/26, 17:17 - Kumar: Valve la hissing sathham varudhu
+09/10/26, 17:24 - Murugan: Relief valve cartridge maathi 180 bar set pannu
+09/10/26, 17:31 - Murugan: Maathitten, pressure 180 varudhu
+19/10/26, 10:03 - Kumar: CNC 1 chip conveyor nikkudhu, motor trip aagudhu
+19/10/26, 10:10 - Lakshmi: Chips suthikittu irukkum. Shear pin paaru
+19/10/26, 10:17 - Kumar: Shear pin odanjirukku
+19/10/26, 10:24 - Lakshmi: Pudhu pin podu, chain tension um paaru
+19/10/26, 10:31 - Lakshmi: Pin maathitten, conveyor odudhu
+21/10/26, 12:03 - Priya: CNC 3 la coolant pump kitta leak aagudhu, kila thanni nikkudhu
+21/10/26, 12:10 - Karthik: Pump seal pochu pola irukku. Shaft kitta paaru, ozhugudha?
+21/10/26, 12:17 - Priya: Aamaam shaft kitta irundhu thaan ozhugudhu
+21/10/26, 12:24 - Karthik: Seal 22mm maathanum, manual page 41 la procedure irukku
+21/10/26, 12:31 - Karthik: Seal maathitten. Leak illa, coolant level normal
+21/11/26, 08:03 - Kumar: CNC 1 la spindle la vibration romba irukku, sathham um varudhu
+21/11/26, 08:10 - Lakshmi: Bearing pochu pola irukku. High rpm la vibrate aagudha?
+21/11/26, 08:17 - Kumar: Aamaam, 8000 rpm ku mela romba vibrate aagudhu
+21/11/26, 08:24 - Lakshmi: Spindle bearing 7010 maathanum. Stock check pannu, naan vaaren
+21/11/26, 08:31 - Lakshmi: Bearing maathitten, preload set pannitten. Ippo vibration illa

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "q01",
+    "query": "spindle la vibration aagudhu, high speed la sathham varudhu",
+    "machine_id": "",
+    "fault_id": "spindle_bearing"
+  },
+  {
+    "id": "q02",
+    "query": "coolant pump kitta leak aagudhu, thanni kasiyudhu",
+    "machine_id": "cnc-8",
+    "fault_id": "coolant_pump_seal"
+  },
+  {
+    "id": "q03",
+    "query": "chip conveyor nikkudhu, chips stuck aagudhu",
+    "machine_id": "cnc-8",
+    "fault_id": "chip_conveyor"
+  },
+  {
+    "id": "q04",
+    "query": "tool changer tool ah drop pannudhu",
+    "machine_id": "cnc-3",
+    "fault_id": "atc_alignment"
+  },
+  {
+    "id": "q05",
+    "query": "X axis servo motor romba soodu aagudhu, alarm varudhu",
+    "machine_id": "cnc-5",
+    "fault_id": "servo_overheat"
+  },
+  {
+    "id": "q06",
+    "query": "lubrication low level alarm varudhu, axis la sathham",
+    "machine_id": "",
+    "fault_id": "lube_low"
+  },
+  {
+    "id": "q07",
+    "query": "chuck clamp pressure kammi aagudhu",
+    "machine_id": "cnc-1",
+    "fault_id": "chuck_pressure"
+  },
+  {
+    "id": "q08",
+    "query": "hydraulic pump la whining sathham, oil la nurai varudhu",
+    "machine_id": "hyd-2",
+    "fault_id": "pump_cavitation"
+  },
+  {
+    "id": "q09",
+    "query": "hydraulic hose la hot oil leak aagudhu",
+    "machine_id": "hyd-2",
+    "fault_id": "hose_hot_oil"
+  },
+  {
+    "id": "q10",
+    "query": "press la pressure set value ku varala",
+    "machine_id": "hyd-1",
+    "fault_id": "pressure_low"
+  },
+  {
+    "id": "q11",
+    "query": "cylinder thaanaa keezhe irangudhu",
+    "machine_id": "",
+    "fault_id": "cylinder_drift"
+  },
+  {
+    "id": "q12",
+    "query": "loom la warp thread adikadi aruthu pogudhu",
+    "machine_id": "loom-5",
+    "fault_id": "warp_break"
+  },
+  {
+    "id": "q13",
+    "query": "weft sensor false stop pannudhu",
+    "machine_id": "loom-5",
+    "fault_id": "weft_sensor"
+  },
+  {
+    "id": "q14",
+    "query": "rapier belt slip aagudhu, pick miss aagudhu",
+    "machine_id": "loom-5",
+    "fault_id": "rapier_belt"
+  },
+  {
+    "id": "q15",
+    "query": "loom brake slip aagudhu, overrun aagudhu",
+    "machine_id": "loom-2",
+    "fault_id": "brake_slip"
+  },
+  {
+    "id": "q16",
+    "query": "spindle romba alluthu, bearing problem pola irukku",
+    "machine_id": "cnc-8",
+    "fault_id": "spindle_bearing"
+  },
+  {
+    "id": "q17",
+    "query": "coolant leak aagudhu, pump seal pochu pola",
+    "machine_id": "cnc-8",
+    "fault_id": "coolant_pump_seal"
+  },
+  {
+    "id": "q18",
+    "query": "pump romba sathham, oil foam aagudhu",
+    "machine_id": "hyd-2",
+    "fault_id": "pump_cavitation"
+  },
+  {
+    "id": "q19",
+    "query": "warp break romba, reed la problem irukku pola",
+    "machine_id": "loom-5",
+    "fault_id": "warp_break"
+  },
+  {
+    "id": "q20",
+    "query": "loom la weft pick miss, belt loose pola",
+    "machine_id": "loom-1",
+    "fault_id": "rapier_belt"
+  }
+]

@@ -1,0 +1,137 @@
+[
+  {
+    "id": "acc-ch2",
+    "name": "Chuck accumulator 2L",
+    "qty": 7,
+    "reserved": 0,
+    "machine_compat": [
+      "cnc"
+    ]
+  },
+  {
+    "id": "blt-rap",
+    "name": "Rapier drive belt",
+    "qty": 2,
+    "reserved": 0,
+    "machine_compat": [
+      "loom"
+    ]
+  },
+  {
+    "id": "brg-7010",
+    "name": "Spindle bearing 7010",
+    "qty": 3,
+    "reserved": 0,
+    "machine_compat": [
+      "cnc"
+    ]
+  },
+  {
+    "id": "brk-pad",
+    "name": "Loom brake pad set",
+    "qty": 7,
+    "reserved": 0,
+    "machine_compat": [
+      "loom"
+    ]
+  },
+  {
+    "id": "fan-sv80",
+    "name": "Servo cooling fan 80mm",
+    "qty": 4,
+    "reserved": 0,
+    "machine_compat": [
+      "cnc"
+    ]
+  },
+  {
+    "id": "flt-suc10",
+    "name": "Suction strainer 10 micron",
+    "qty": 3,
+    "reserved": 0,
+    "machine_compat": [
+      "hydraulic"
+    ]
+  },
+  {
+    "id": "hos-12",
+    "name": "Hydraulic hose 12mm 3000psi",
+    "qty": 2,
+    "reserved": 0,
+    "machine_compat": [
+      "hydraulic"
+    ]
+  },
+  {
+    "id": "lube-fit4",
+    "name": "Lube line fitting 4mm",
+    "qty": 3,
+    "reserved": 0,
+    "machine_compat": [
+      "cnc"
+    ]
+  },
+  {
+    "id": "pin-sh6",
+    "name": "Conveyor shear pin 6mm",
+    "qty": 7,
+    "reserved": 0,
+    "machine_compat": [
+      "cnc"
+    ]
+  },
+  {
+    "id": "reed-120",
+    "name": "Reed section 120 dent",
+    "qty": 2,
+    "reserved": 0,
+    "machine_compat": [
+      "loom"
+    ]
+  },
+  {
+    "id": "seal-cp22",
+    "name": "Coolant pump seal 22mm",
+    "qty": 4,
+    "reserved": 0,
+    "machine_compat": [
+      "cnc"
+    ]
+  },
+  {
+    "id": "seal-pst50",
+    "name": "Piston seal kit 50mm",
+    "qty": 7,
+    "reserved": 0,
+    "machine_compat": [
+      "hydraulic"
+    ]
+  },
+  {
+    "id": "sns-weft",
+    "name": "Weft sensor",
+    "qty": 6,
+    "reserved": 0,
+    "machine_compat": [
+      "loom"
+    ]
+  },
+  {
+    "id": "spr-atc",
+    "name": "ATC gripper spring",
+    "qty": 2,
+    "reserved": 0,
+    "machine_compat": [
+      "cnc"
+    ]
+  },
+  {
+    "id": "vlv-rlf",
+    "name": "Relief valve cartridge",
+    "qty": 0,
+    "reserved": 0,
+    "machine_compat": [
+      "hydraulic"
+    ]
+  }
+]

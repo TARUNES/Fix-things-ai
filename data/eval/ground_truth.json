@@ -1,0 +1,387 @@
+{
+  "TKT-0312": [
+    "spindle_bearing",
+    "coolant_pump_seal"
+  ],
+  "TKT-1001": [
+    "spindle_bearing"
+  ],
+  "TKT-1002": [
+    "coolant_pump_seal"
+  ],
+  "TKT-1003": [
+    "chip_conveyor"
+  ],
+  "TKT-1004": [
+    "atc_alignment"
+  ],
+  "TKT-1005": [
+    "servo_overheat"
+  ],
+  "TKT-1006": [
+    "lube_low"
+  ],
+  "TKT-1007": [
+    "chuck_pressure"
+  ],
+  "TKT-1008": [
+    "pump_cavitation"
+  ],
+  "TKT-1009": [
+    "hose_hot_oil"
+  ],
+  "TKT-1010": [
+    "pressure_low"
+  ],
+  "TKT-1011": [
+    "cylinder_drift"
+  ],
+  "TKT-1012": [
+    "warp_break"
+  ],
+  "TKT-1013": [
+    "weft_sensor"
+  ],
+  "TKT-1014": [
+    "rapier_belt"
+  ],
+  "TKT-1015": [
+    "brake_slip"
+  ],
+  "TKT-1016": [
+    "spindle_bearing"
+  ],
+  "TKT-1017": [
+    "coolant_pump_seal"
+  ],
+  "TKT-1018": [
+    "chip_conveyor"
+  ],
+  "TKT-1019": [
+    "atc_alignment"
+  ],
+  "TKT-1020": [
+    "servo_overheat"
+  ],
+  "TKT-1021": [
+    "lube_low"
+  ],
+  "TKT-1022": [
+    "chuck_pressure"
+  ],
+  "TKT-1023": [
+    "pump_cavitation"
+  ],
+  "TKT-1024": [
+    "hose_hot_oil"
+  ],
+  "TKT-1025": [
+    "pressure_low"
+  ],
+  "TKT-1026": [
+    "cylinder_drift"
+  ],
+  "TKT-1027": [
+    "warp_break"
+  ],
+  "TKT-1028": [
+    "weft_sensor"
+  ],
+  "TKT-1029": [
+    "rapier_belt"
+  ],
+  "TKT-1030": [
+    "brake_slip"
+  ],
+  "TKT-1031": [
+    "spindle_bearing"
+  ],
+  "TKT-1032": [
+    "coolant_pump_seal"
+  ],
+  "TKT-1033": [
+    "chip_conveyor"
+  ],
+  "TKT-1034": [
+    "atc_alignment"
+  ],
+  "TKT-1035": [
+    "servo_overheat"
+  ],
+  "TKT-1036": [
+    "lube_low"
+  ],
+  "TKT-1037": [
+    "chuck_pressure"
+  ],
+  "TKT-1038": [
+    "pump_cavitation"
+  ],
+  "TKT-1039": [
+    "hose_hot_oil"
+  ],
+  "TKT-1040": [
+    "pressure_low"
+  ],
+  "TKT-1041": [
+    "cylinder_drift"
+  ],
+  "TKT-1042": [
+    "warp_break"
+  ],
+  "TKT-1043": [
+    "weft_sensor"
+  ],
+  "TKT-1044": [
+    "rapier_belt"
+  ],
+  "TKT-1045": [
+    "brake_slip"
+  ],
+  "TKT-1046": [
+    "spindle_bearing"
+  ],
+  "TKT-1047": [
+    "coolant_pump_seal"
+  ],
+  "TKT-1048": [
+    "chip_conveyor"
+  ],
+  "TKT-1049": [
+    "atc_alignment"
+  ],
+  "TKT-1050": [
+    "servo_overheat"
+  ],
+  "TKT-1051": [
+    "lube_low"
+  ],
+  "TKT-1052": [
+    "chuck_pressure"
+  ],
+  "TKT-1053": [
+    "pump_cavitation"
+  ],
+  "TKT-1054": [
+    "hose_hot_oil"
+  ],
+  "TKT-1055": [
+    "pressure_low"
+  ],
+  "TKT-1056": [
+    "cylinder_drift"
+  ],
+  "TKT-1057": [
+    "warp_break"
+  ],
+  "TKT-1058": [
+    "weft_sensor"
+  ],
+  "TKT-1059": [
+    "rapier_belt"
+  ],
+  "Plant Repairs Chat 2025-08-27": [
+    "servo_overheat",
+    "coolant_pump_seal"
+  ],
+  "Plant Repairs Chat 2025-08-31": [
+    "lube_low"
+  ],
+  "Plant Repairs Chat 2025-09-01": [
+    "chuck_pressure"
+  ],
+  "Plant Repairs Chat 2025-09-25": [
+    "pressure_low"
+  ],
+  "Plant Repairs Chat 2025-11-10": [
+    "chip_conveyor"
+  ],
+  "Plant Repairs Chat 2025-11-23": [
+    "lube_low"
+  ],
+  "Plant Repairs Chat 2025-12-15": [
+    "chip_conveyor"
+  ],
+  "Plant Repairs Chat 2025-12-17": [
+    "weft_sensor"
+  ],
+  "Plant Repairs Chat 2025-12-18": [
+    "pressure_low"
+  ],
+  "Plant Repairs Chat 2025-12-19": [
+    "weft_sensor"
+  ],
+  "Plant Repairs Chat 2026-01-11": [
+    "coolant_pump_seal"
+  ],
+  "Plant Repairs Chat 2026-01-12": [
+    "chuck_pressure"
+  ],
+  "Plant Repairs Chat 2026-01-16": [
+    "cylinder_drift"
+  ],
+  "Plant Repairs Chat 2026-01-20": [
+    "servo_overheat"
+  ],
+  "Plant Repairs Chat 2026-02-02": [
+    "lube_low"
+  ],
+  "Plant Repairs Chat 2026-02-28": [
+    "warp_break"
+  ],
+  "Plant Repairs Chat 2026-03-11": [
+    "coolant_pump_seal",
+    "atc_alignment"
+  ],
+  "Plant Repairs Chat 2026-03-12": [
+    "pump_cavitation"
+  ],
+  "Plant Repairs Chat 2026-04-25": [
+    "pump_cavitation"
+  ],
+  "Plant Repairs Chat 2026-05-03": [
+    "atc_alignment"
+  ],
+  "Plant Repairs Chat 2026-05-07": [
+    "warp_break"
+  ],
+  "Plant Repairs Chat 2026-05-20": [
+    "pump_cavitation"
+  ],
+  "Plant Repairs Chat 2026-06-17": [
+    "brake_slip"
+  ],
+  "Plant Repairs Chat 2026-06-25": [
+    "rapier_belt",
+    "rapier_belt"
+  ],
+  "Plant Repairs Chat 2026-07-09": [
+    "atc_alignment"
+  ],
+  "Plant Repairs Chat 2026-07-13": [
+    "spindle_bearing"
+  ],
+  "Plant Repairs Chat 2026-07-15": [
+    "hose_hot_oil"
+  ],
+  "Plant Repairs Chat 2026-07-20": [
+    "hose_hot_oil"
+  ],
+  "Plant Repairs Chat 2026-07-26": [
+    "cylinder_drift"
+  ],
+  "Plant Repairs Chat 2026-08-13": [
+    "chuck_pressure"
+  ],
+  "Plant Repairs Chat 2026-09-06": [
+    "hose_hot_oil"
+  ],
+  "Plant Repairs Chat 2026-09-19": [
+    "servo_overheat"
+  ],
+  "Plant Repairs Chat 2026-10-03": [
+    "brake_slip"
+  ],
+  "Plant Repairs Chat 2026-10-09": [
+    "pressure_low"
+  ],
+  "Plant Repairs Chat 2026-10-19": [
+    "chip_conveyor"
+  ],
+  "Plant Repairs Chat 2026-10-21": [
+    "coolant_pump_seal"
+  ],
+  "Plant Repairs Chat 2026-11-21": [
+    "spindle_bearing"
+  ],
+  "CNC Manual p.7": [
+    "spindle_bearing"
+  ],
+  "CNC Manual p.8": [
+    "spindle_bearing"
+  ],
+  "CNC Manual p.13": [
+    "servo_overheat"
+  ],
+  "CNC Manual p.14": [
+    "servo_overheat"
+  ],
+  "CNC Manual p.22": [
+    "atc_alignment"
+  ],
+  "CNC Manual p.23": [
+    "atc_alignment"
+  ],
+  "CNC Manual p.25": [
+    "chip_conveyor"
+  ],
+  "CNC Manual p.26": [
+    "chip_conveyor"
+  ],
+  "CNC Manual p.28": [
+    "lube_low"
+  ],
+  "CNC Manual p.29": [
+    "lube_low"
+  ],
+  "CNC Manual p.31": [
+    "chuck_pressure"
+  ],
+  "CNC Manual p.32": [
+    "chuck_pressure"
+  ],
+  "CNC Manual p.40": [
+    "coolant_pump_seal"
+  ],
+  "CNC Manual p.41": [
+    "coolant_pump_seal"
+  ],
+  "Hydraulic Pump Manual p.5": [
+    "pump_cavitation"
+  ],
+  "Hydraulic Pump Manual p.6": [
+    "pump_cavitation"
+  ],
+  "Hydraulic Pump Manual p.8": [
+    "pressure_low"
+  ],
+  "Hydraulic Pump Manual p.9": [
+    "pressure_low"
+  ],
+  "Hydraulic Pump Manual p.11": [
+    "cylinder_drift"
+  ],
+  "Hydraulic Pump Manual p.12": [
+    "cylinder_drift"
+  ],
+  "Hydraulic Pump Manual p.14": [
+    "hose_hot_oil"
+  ],
+  "Hydraulic Pump Manual p.15": [
+    "hose_hot_oil"
+  ],
+  "Textile Loom Manual p.5": [
+    "warp_break"
+  ],
+  "Textile Loom Manual p.6": [
+    "warp_break"
+  ],
+  "Textile Loom Manual p.8": [
+    "weft_sensor"
+  ],
+  "Textile Loom Manual p.9": [
+    "weft_sensor"
+  ],
+  "Textile Loom Manual p.11": [
+    "rapier_belt"
+  ],
+  "Textile Loom Manual p.12": [
+    "rapier_belt"
+  ],
+  "Textile Loom Manual p.14": [
+    "brake_slip"
+  ],
+  "Textile Loom Manual p.15": [
+    "brake_slip"
+  ]
+}

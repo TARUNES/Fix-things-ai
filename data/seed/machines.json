@@ -1,0 +1,127 @@
+[
+  {
+    "id": "cnc-1",
+    "name": "CNC 1",
+    "plant": "Demo Plant",
+    "type": "cnc",
+    "aliases": [
+      "CNC-1",
+      "cnc onnu",
+      "cnc1",
+      "see en see onnu",
+      "seeyen 1",
+      "seeyen onnu"
+    ],
+    "active": true
+  },
+  {
+    "id": "cnc-3",
+    "name": "CNC 3",
+    "plant": "Demo Plant",
+    "type": "cnc",
+    "aliases": [
+      "CNC-3",
+      "cnc moonu",
+      "cnc3",
+      "see en see moonu",
+      "seeyen 3",
+      "seeyen moonu"
+    ],
+    "active": true
+  },
+  {
+    "id": "cnc-5",
+    "name": "CNC 5",
+    "plant": "Demo Plant",
+    "type": "cnc",
+    "aliases": [
+      "CNC-5",
+      "cnc anju",
+      "cnc5",
+      "see en see anju",
+      "seeyen 5",
+      "seeyen anju"
+    ],
+    "active": true
+  },
+  {
+    "id": "cnc-8",
+    "name": "CNC 8",
+    "plant": "Demo Plant",
+    "type": "cnc",
+    "aliases": [
+      "CNC-8",
+      "cnc ettu",
+      "cnc8",
+      "see en see ettu",
+      "seeyen 8",
+      "seeyen ettu"
+    ],
+    "active": true
+  },
+  {
+    "id": "hyd-1",
+    "name": "Hydraulic Press 1",
+    "plant": "Demo Plant",
+    "type": "hydraulic",
+    "aliases": [
+      "Hydraulic-Press-1",
+      "hydraulic press 1",
+      "hydraulic press onnu",
+      "hydraulicpress1"
+    ],
+    "active": true
+  },
+  {
+    "id": "hyd-2",
+    "name": "Hydraulic Press 2",
+    "plant": "Demo Plant",
+    "type": "hydraulic",
+    "aliases": [
+      "Hydraulic-Press-2",
+      "hydraulic press 2",
+      "hydraulic press rendu",
+      "hydraulicpress2"
+    ],
+    "active": true
+  },
+  {
+    "id": "loom-1",
+    "name": "Loom 1",
+    "plant": "Demo Plant",
+    "type": "loom",
+    "aliases": [
+      "Loom-1",
+      "loom 1",
+      "loom onnu",
+      "loom1"
+    ],
+    "active": true
+  },
+  {
+    "id": "loom-2",
+    "name": "Loom 2",
+    "plant": "Demo Plant",
+    "type": "loom",
+    "aliases": [
+      "Loom-2",
+      "loom 2",
+      "loom rendu",
+      "loom2"
+    ],
+    "active": true
+  },
+  {
+    "id": "loom-5",
+    "name": "Loom 5",
+    "plant": "Demo Plant",
+    "type": "loom",
+    "aliases": [
+      "Loom-5",
+      "loom 5",
+      "loom anju",
+      "loom5"
+    ],
+    "active": true
+  }
+]
