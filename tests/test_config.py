@@ -41,6 +41,7 @@ def test_prod_accepts_proper_config():
         session_secret="x" * 32,
         supervisor_passcode="a-long-passcode",
         open_operator_access=False,
+        open_console=False,
     )
     assert s.is_prod
 

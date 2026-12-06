@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     ws_token_seconds: int = 120
     supervisor_cookie_hours: int = 12
     open_operator_access: bool = True  # local only: operators may start calls without a pair link
+    open_console: bool = True  # local/demo: the console opens straight in, no passcode
 
     # --- Gemini access: an API key, or a GCP project with Vertex AI ---
     gemini_api_key: str = ""  # AI Studio key (free tier), or a Vertex express key with GEMINI_VERTEX
@@ -108,6 +109,8 @@ class Settings(BaseSettings):
                 problems.append("SUPERVISOR_PASSCODE must be set (8+ chars)")
             if self.open_operator_access:
                 problems.append("OPEN_OPERATOR_ACCESS must be false in prod")
+            if self.open_console:
+                problems.append("OPEN_CONSOLE must be false in prod")
             if self.auto_seed_demo:
                 problems.append("AUTO_SEED_DEMO must be false in prod")
         uses_gemini = "genai" in (self.live_backend, self.text_backend, self.embed_backend)

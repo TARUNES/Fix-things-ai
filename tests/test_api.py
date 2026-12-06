@@ -28,6 +28,14 @@ def test_login_wrong_passcode_and_throttle(indexed_store):
     console._throttle.reset("testclient")
 
 
+def test_open_console_skips_the_passcode(indexed_store):
+    app, *_ = make_world(indexed_store, open_console=True)
+    with TestClient(app) as client:
+        assert client.get("/api/auth/me").json()["open"] is True
+        assert client.get("/api/calls").status_code == 200  # straight in, no login
+        assert client.get("/api/floor").status_code == 200
+
+
 def test_login_sets_cookie_and_unlocks_console(indexed_store):
     app, *_ = make_world(indexed_store)
     with TestClient(app) as client:

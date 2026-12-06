@@ -19,6 +19,7 @@ TODAY = date(2026, 12, 3)
 def make_settings(**kw) -> Settings:
     kw.setdefault("app_env", "test")
     kw.setdefault("store_backend", "memory")
+    kw.setdefault("open_console", False)  # tests exercise the locked console unless they opt in
     return Settings(_env_file=None, **kw)
 
 

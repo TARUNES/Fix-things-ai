@@ -49,7 +49,8 @@ async def logout(response: Response) -> dict:
 
 @router.get("/api/auth/me", dependencies=[Depends(require_supervisor)])
 async def me(c: Container = Depends(get_container)) -> dict:
-    return {"ok": True, "plant": c.runtime()["plant_name"], "env": c.settings.app_env}
+    return {"ok": True, "plant": c.runtime()["plant_name"], "env": c.settings.app_env,
+            "open": c.settings.open_console}
 
 
 # ---------------------------------------------------------------- live events (SSE)

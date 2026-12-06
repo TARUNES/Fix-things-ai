@@ -749,6 +749,7 @@ async function boot() {
   try {
     const me = await api("/api/auth/me");
     $("plant").textContent = me.plant;
+    $("logout").hidden = !!me.open;  // no passcode in open/demo mode, so no sign-out
   } catch { return; }
   $("login").hidden = true;
   $("app").hidden = false;
