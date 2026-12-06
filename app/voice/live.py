@@ -69,5 +69,6 @@ class LiveSession(Protocol):
 
 class LiveBackend(Protocol):
     def connect(
-        self, system_instruction: str, tools: list[dict], resumption_handle: str | None = None
+        self, system_instruction: str, tools: list[dict], resumption_handle: str | None = None,
+        options: dict | None = None,
     ) -> AbstractAsyncContextManager[LiveSession]: ...

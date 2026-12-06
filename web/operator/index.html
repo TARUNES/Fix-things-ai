@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b09">
+  <meta name="description" content="Report a machine problem by voice or chat">
+  <title>FixThings</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main class="app" id="app" data-state="idle">
+    <header class="bar">
+      <span class="dot" id="dot" aria-hidden="true"></span>
+      <div class="titles">
+        <span class="title" id="machine">FixThings</span>
+        <span class="sub" id="status">AI maintenance copilot</span>
+      </div>
+      <button class="icon" id="speakerToggle" type="button" aria-pressed="false"
+              title="Speak replies aloud" aria-label="Speak replies aloud">
+        <svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a4 4 0 0 1 0 7"/><path d="M18.5 6a7 7 0 0 1 0 12"/></svg>
+      </button>
+      <button class="icon" id="infoBtn" type="button" aria-label="Details">
+        <svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg>
+      </button>
+      <button class="icon lang" id="lang" type="button" aria-label="Change language">EN</button>
+    </header>
+
+    <section class="thread" id="thread" aria-live="polite" aria-label="Conversation">
+      <div class="empty" id="empty">
+        <div class="orb" id="orb" aria-hidden="true"></div>
+        <p class="hello" id="hello"></p>
+      </div>
+    </section>
+
+    <!-- Voice mode: a calm phone-call scene. Shown only while the mic is on (.app[data-call]). -->
+    <section class="voicestage" id="voicestage" aria-live="polite" aria-label="Voice call">
+      <div class="vorb" id="vorb" aria-hidden="true"></div>
+      <p class="vstate" id="vstate"></p>
+      <p class="vsub" id="vsub"></p>
+      <button class="vstop" id="vstop" type="button"></button>
+    </section>
+
+    <section class="readback" id="readback" hidden aria-live="assertive">
+      <p class="rb-q" id="rbQuestion"></p>
+      <dl class="rb-fields" id="rbFields"></dl>
+      <div class="rb-actions">
+        <button class="btn yes" id="btnYes" type="button"></button>
+        <button class="btn change" id="btnChange" type="button"></button>
+      </div>
+    </section>
+
+    <p class="notice" id="notice" role="status"></p>
+
+    <footer class="composer" id="composer">
+      <div class="chips live" id="chips"></div>
+      <form class="row" id="form">
+        <input id="text" autocomplete="off" enterkeyhint="send" aria-label="Message">
+        <button class="mic" id="mic" type="button" aria-pressed="false" aria-label="Talk">
+          <svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v3"/></svg>
+        </button>
+        <button class="send" id="send" type="submit" aria-label="Send">
+          <svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </footer>
+  </main>
+
+  <aside class="drawer" id="drawer" hidden aria-label="Details">
+    <header class="drawer-top">
+      <strong id="drawerTitle"></strong>
+      <button class="icon" id="drawerClose" type="button" aria-label="Close">
+        <svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="hazard" id="hazard" hidden role="alertdialog" aria-labelledby="hzTitle">
+    <p class="hz-title" id="hzTitle"></p>
+    <p class="hz-sub" id="hzSub"></p>
+    <p class="hz-ticket" id="hzTicket"></p>
+    <button class="btn hz-ok" id="hzOk" type="button"></button>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

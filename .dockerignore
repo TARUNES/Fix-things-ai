@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+.env.*
+!.env.example
+var
+reports
+tests
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.md
+infra
+data/generate.py
+data/eval

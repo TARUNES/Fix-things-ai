@@ -109,7 +109,12 @@ def ingest_document(
     return record
 
 
-_TYPE_HINTS = {"cnc": "cnc", "hydraulic": "hydraulic", "hyd": "hydraulic", "loom": "loom"}
+# Map a word in a manual's filename to the machine family it covers, so it can be scoped.
+# Order matters: the first key found in the filename wins.
+_TYPE_HINTS = {
+    "fdm": "fdm", "resin": "resin", "sla": "resin", "filament": "dryer", "dryer": "dryer",
+    "espresso": "espresso", "oven": "oven", "chiller": "chiller", "cnc": "cnc",
+}
 
 
 def ingest_directory(store: Store, embedder: Embedder, root: Path) -> list[DocumentRecord]:
@@ -128,7 +133,36 @@ def ingest_directory(store: Store, embedder: Embedder, root: Path) -> list[Docum
                     store, embedder, filename=path.name, data=path.read_bytes(),
                     source_type=source_type, machine_type=mtype if source_type == "manual" else "",
                 ))
+    mark_index(store, embedder)
     return results
+
+
+INDEX_META = ("settings", "index")
+
+
+def mark_index(store: Store, embedder: Embedder) -> None:
+    store.put(*INDEX_META, {"embedder": getattr(embedder, "id", embedder.name), "at": now_iso()})
+
+
+def index_is_current(store: Store, embedder: Embedder) -> bool:
+    meta = store.get(*INDEX_META) or {}
+    return meta.get("embedder") == getattr(embedder, "id", embedder.name)
+
+
+def reembed_all(store: Store, embedder: Embedder, batch: int = 100) -> int:
+    """Re-embed every chunk with the current model (documents, tickets, chats and notes).
+
+    Chunks keep their text, so nothing needs re-uploading when the embedding model changes.
+    """
+    chunks = store.list("knowledge_chunks")
+    with batched(store):
+        for i in range(0, len(chunks), batch):
+            part = chunks[i : i + batch]
+            vectors = embedder.embed_documents([c["text"] for c in part])
+            for chunk, vec in zip(part, vectors, strict=True):
+                store.put("knowledge_chunks", chunk["id"], {**chunk, "embedding": vec})
+    mark_index(store, embedder)
+    return len(chunks)
 
 
 def delete_document(store: Store, doc_id: str) -> int:

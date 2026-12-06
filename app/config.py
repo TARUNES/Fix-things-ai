@@ -13,14 +13,19 @@ DEV_PASSCODE = "fixthings"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # env_ignore_empty: a blank line like "SUPERVISOR_PASSCODE=" means "use the default",
+    # not "the passcode is an empty string".
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore",
+                                      env_ignore_empty=True)
 
     # --- runtime ---
     app_env: Literal["local", "test", "prod"] = "local"
     log_level: str = "INFO"
     plant_name: str = "Demo Plant"
-    # Max sessions held in memory for the live console; Firestore keeps the history.
-    allow_text_input: bool = True  # debug text turns over the call WebSocket (off in prod)
+    # Operator modes. Defaults; supervisors can change them in the console (Setup > Agent).
+    chat_enabled: bool = True  # type to the agent (same session, tools and safety rules)
+    call_enabled: bool = True  # speak to the agent
+    greeting: str = ""  # first thing the agent says; empty = a short Tanglish greeting
 
     # --- auth ---
     session_secret: str = DEV_SECRET
@@ -30,13 +35,16 @@ class Settings(BaseSettings):
     supervisor_cookie_hours: int = 12
     open_operator_access: bool = True  # local only: operators may start calls without a pair link
 
-    # --- Google Cloud ---
+    # --- Gemini access: an API key, or a GCP project with Vertex AI ---
+    gemini_api_key: str = ""  # AI Studio key (free tier), or a Vertex express key with GEMINI_VERTEX
+    gemini_vertex: bool = False  # true: the key is a Vertex AI express-mode key
     google_cloud_project: str = ""
     google_cloud_location: str = "us-central1"  # Vertex region for text/embedding models
 
     # --- Gemini Live (verify model + region on build day) ---
-    live_backend: Literal["fake", "genai"] = "fake"
-    live_model: str = "gemini-live-2.5-flash-native-audio"
+    live_backend: Literal["fake", "genai"] = "fake"  # "fake" is the scripted model for tests
+    live_model: str = ""  # empty: the default for the endpoint (see app/genai_client.py)
+    live_api_version: str = ""  # empty: v1beta on the Gemini API (Live is not served on v1)
     live_location: str = "us-central1"
     live_voice: str = "Puck"
     live_language_hint: str = ""  # e.g. "ta-IN"; empty lets the model code-switch freely
@@ -51,7 +59,7 @@ class Settings(BaseSettings):
     embed_backend: Literal["hash", "genai"] = "hash"
     embed_model: str = "gemini-embedding-001"
     embed_dim: int = 768
-    embed_batch_size: int = 1
+    embed_batch_size: int = 0  # 0: auto (50 on the Gemini API, 1 on Vertex)
 
     # --- retrieval ---
     retrieval_top_k: int = 5
@@ -98,20 +106,16 @@ class Settings(BaseSettings):
                 problems.append("SESSION_SECRET must be set to a random value of 24+ chars")
             if self.supervisor_passcode == DEV_PASSCODE or len(self.supervisor_passcode) < 8:
                 problems.append("SUPERVISOR_PASSCODE must be set (8+ chars)")
-            if self.allow_text_input:
-                problems.append("ALLOW_TEXT_INPUT must be false in prod")
             if self.open_operator_access:
                 problems.append("OPEN_OPERATOR_ACCESS must be false in prod")
             if self.auto_seed_demo:
                 problems.append("AUTO_SEED_DEMO must be false in prod")
-        needs_project = (
-            self.live_backend == "genai"
-            or self.text_backend == "genai"
-            or self.embed_backend == "genai"
-            or self.store_backend == "firestore"
-        )
-        if needs_project and not self.google_cloud_project:
-            problems.append("GOOGLE_CLOUD_PROJECT is required for Google-backed components")
+        uses_gemini = "genai" in (self.live_backend, self.text_backend, self.embed_backend)
+        if uses_gemini and not (self.gemini_api_key or self.google_cloud_project):
+            problems.append("set GEMINI_API_KEY (free key from aistudio.google.com) or "
+                            "GOOGLE_CLOUD_PROJECT to use Gemini")
+        if self.store_backend == "firestore" and not self.google_cloud_project:
+            problems.append("GOOGLE_CLOUD_PROJECT is required for STORE_BACKEND=firestore")
         if self.blob_backend == "gcs" and not self.gcs_bucket:
             problems.append("GCS_BUCKET is required when BLOB_BACKEND=gcs")
         if self.messenger == "whatsapp" and not (
@@ -132,7 +136,7 @@ class Settings(BaseSettings):
 
     def public_view(self) -> dict:
         """Settings safe to print: secrets are redacted."""
-        secret_words = ("secret", "token", "passcode")
+        secret_words = ("secret", "token", "passcode", "api_key")
         out = {}
         for key, value in self.model_dump().items():
             out[key] = "***" if value and any(w in key for w in secret_words) else value

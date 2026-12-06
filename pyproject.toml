@@ -41,9 +41,13 @@ testpaths = ["tests"]
 filterwarnings = ["ignore::DeprecationWarning"]
 
 [tool.ruff]
-line-length = 100
+line-length = 110
 target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["B008"]
+ignore = ["B008"]  # FastAPI's Depends()/Body() defaults are the framework idiom
+
+[tool.ruff.lint.per-file-ignores]
+"data/generate.py" = ["E501"]  # long synthetic prose strings
+"tests/*" = ["E501"]

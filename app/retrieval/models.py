@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Protocol
 
@@ -49,6 +50,7 @@ class HashEmbedder:
 
     def __init__(self, dim: int = 512) -> None:
         self.dim = dim
+        self.id = f"hash:{dim}"  # identifies the vector space; a change means re-embedding
 
     def _vec(self, text: str) -> list[float]:
         vec = [0.0] * self.dim
@@ -68,21 +70,36 @@ class HashEmbedder:
 
 
 def _genai_client(settings: Settings):
-    from google import genai
+    from app.genai_client import make_client
 
-    return genai.Client(
-        vertexai=True, project=settings.google_cloud_project,
-        location=settings.google_cloud_location,
-    )
+    return make_client(settings)
+
+
+def with_retry(fn, attempts: int = 6):
+    """Retry on rate limits and transient errors (the free tier returns 429 under load)."""
+    for i in range(attempts):
+        try:
+            return fn()
+        except Exception as exc:
+            code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+            transient = code in (429, 500, 502, 503, 504) or "RESOURCE_EXHAUSTED" in str(exc)
+            if not transient or i == attempts - 1:
+                raise
+            time.sleep(min(30.0, 2.0 * 2**i))
+    return None
 
 
 class GenAIEmbedder:
     name = "genai"
 
     def __init__(self, settings: Settings) -> None:
+        from app.genai_client import endpoint
+
         self._s = settings
         self.dim = settings.embed_dim
+        self.id = f"genai:{settings.embed_model}:{settings.embed_dim}"
         self._client = _genai_client(settings)
+        self._batch = settings.embed_batch_size or (50 if endpoint(settings) == "studio" else 1)
 
     def _embed(self, texts: list[str], task: str) -> list[list[float]]:
         from google.genai import types
@@ -90,14 +107,12 @@ class GenAIEmbedder:
         cfg = types.EmbedContentConfig(task_type=task, output_dimensionality=self.dim)
 
         def one_batch(batch: list[str]) -> list[list[float]]:
-            resp = self._client.models.embed_content(
-                model=self._s.embed_model, contents=batch, config=cfg
-            )
+            resp = with_retry(lambda: self._client.models.embed_content(
+                model=self._s.embed_model, contents=batch, config=cfg))
             return [_normalize(e.values) for e in resp.embeddings]
 
-        size = max(1, self._s.embed_batch_size)
-        batches = [texts[i : i + size] for i in range(0, len(texts), size)]
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        batches = [texts[i : i + self._batch] for i in range(0, len(texts), self._batch)]
+        with ThreadPoolExecutor(max_workers=4) as pool:
             return [v for part in pool.map(one_batch, batches) for v in part]
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
@@ -123,7 +138,14 @@ class GenAIText:
         self._client = _genai_client(settings)
 
     def generate(self, prompt: str) -> str:
-        resp = self._client.models.generate_content(model=self._s.text_model, contents=prompt)
+        from google.genai import types
+
+        # Query rewrite must be fast: no thinking, short output.
+        cfg = types.GenerateContentConfig(
+            temperature=0.0, max_output_tokens=60,
+            thinking_config=types.ThinkingConfig(thinking_budget=0))
+        resp = with_retry(lambda: self._client.models.generate_content(
+            model=self._s.text_model, contents=prompt, config=cfg), attempts=2)
         return (resp.text or "").strip()
 
 

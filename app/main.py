@@ -15,7 +15,7 @@ from app import __version__
 from app.api import admin, console, operator
 from app.config import Settings, get_settings
 from app.container import Container, build_container
-from app.ingest.pipeline import ingest_directory
+from app.ingest.pipeline import index_is_current, ingest_directory, reembed_all
 from app.obs import setup_logging
 from app.seed import seed_all
 
@@ -28,12 +28,23 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
        "manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 
 
-def _seed_demo(c: Container) -> None:
-    if c.store.list("machines", limit=1):
+def prepare_knowledge(c: Container) -> None:
+    """Make the knowledge base usable before the first call, with no manual steps.
+
+    - Empty store and AUTO_SEED_DEMO: load the demo data and index it.
+    - Embedding model changed since the last index: re-embed every chunk.
+    """
+    if c.settings.auto_seed_demo and not c.store.list("machines", limit=1):
+        log.warning("empty store: loading and indexing the demo data (first start can take "
+                    "a few minutes on the free Gemini tier)")
+        seed_all(c.store)
+        ingest_directory(c.store, c.embedder, ROOT / "data" / "corpus")
+        log.warning("knowledge base ready")
         return
-    log.info("empty store: loading synthetic demo data (AUTO_SEED_DEMO)")
-    seed_all(c.store)
-    ingest_directory(c.store, c.embedder, ROOT / "data" / "corpus")
+    if c.store.list("knowledge_chunks", limit=1) and not index_is_current(c.store, c.embedder):
+        log.warning("embedding model changed: re-embedding the knowledge base")
+        n = reembed_all(c.store, c.embedder)
+        log.warning("re-embedded %s chunks", n)
 
 
 def create_app(settings: Settings | None = None, container: Container | None = None) -> FastAPI:
@@ -44,8 +55,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     async def lifespan(app: FastAPI):
         c = container or build_container(settings)
         app.state.container = c
-        if settings.auto_seed_demo:
-            await asyncio.to_thread(_seed_demo, c)
+        await asyncio.to_thread(prepare_knowledge, c)
         stored = c.store.get("settings", "runtime") or {}
         if "retrieval_min_score" in stored:
             c.retrieval.min_score_override = stored["retrieval_min_score"]

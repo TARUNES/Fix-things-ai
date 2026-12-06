@@ -2,89 +2,112 @@
 
 Last updated: 4 Dec 2026. Update this file whenever a task changes state.
 
-**Legend:** DONE = written and tested here. CODE ONLY = written, not yet verified end to end. TODO = not started.
+**Legend:** DONE = written and tested. CODE ONLY = written but never run for real (needs credentials, a device or Docker). TODO = not started.
 
 ## Where we are
 
-The backend is written: data layer, tools, retrieval, ingestion, voice controller, read-back gate, hazard escalation, and the REST/admin APIs. **The web UIs, Dockerfile, deploy scripts and README do not exist yet**, so the product cannot be used end to end.
+Every part of the product is written: backend, operator screen, supervisor console, Docker image and Google Cloud scripts. Locally the whole flow works against the scripted stand-in model, including on a real uvicorn server with a real WebSocket (`scripts/smoke_call.py --serve`).
 
-**Test state (be honest about this):**
-- Passing in earlier runs: config, store, core tools, messaging, knowledge/eval, gate/hazard (about 44 tests), and 11 of the voice-flow tests.
-- **No clean full-suite run has finished yet.** The last attempt was cancelled.
-- Never run: voice-flow tests for close-out (a bug was fixed but not re-run), resume, session cap, live outage, notification failure, out-of-stock, button confirm, and console auth.
-- Run first: `.\.venv\Scripts\python -m pytest -q --timeout=25`
+Nothing has yet touched the real services: Gemini Live, Firestore and WhatsApp are untested. The Docker build, the deploy scripts and the browser audio on a real phone are also untested. That is the next milestone.
+
+**Tests:** 105 pass, three runs in a row with no flaky failures. `ruff check .` is clean.
 
 ## Task board
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 1 | Scaffold, config, quality gates | PARTIAL | Config, logging, healthz and ruff/pytest are done. **Missing:** Dockerfile, Makefile / `tasks.ps1`, `.env.example` file. |
-| 2 | GCP provisioning, Live smoke test | TODO | No `infra/` scripts and no `scripts/live_smoke.py`. `gcloud` is not installed on this machine. |
-| 3 | Domain models and stores | DONE | Memory, file and Firestore stores. **Firestore store has never run** (no emulator or project). |
-| 4 | Work orders, spare reservation | DONE | Idempotency and no-oversell tested, including concurrent threads. |
-| 5 | Messaging, notify, escalate | DONE | WhatsApp, Twilio, Telegram and log adapters tested with mocked HTTP. **Never sent a real message.** |
-| 6 | Machine resolver | DONE | Ambiguity returns two candidates instead of guessing. |
-| 7 | Corpus, ingestion, upload | DONE | Generator, parsers, chunking and CLI work. The upload endpoint is written but untested. |
-| 8 | `retrieve_knowledge` | DONE | Query rewrite, machine filter, threshold, spoken citations. |
+| 1 | Scaffold, config, quality gates | DONE | `.env.example`, `tasks.ps1`, `Makefile`, Dockerfile. **Docker build not run** (blocked here). |
+| 2 | GCP provisioning, Live smoke test | CODE ONLY | `infra/setup.sh`, `scripts/live_smoke.py`. Never run: needs a GCP project. |
+| 3 | Domain models and stores | DONE | **Firestore store has never run.** Needs the indexes from `setup.sh`. |
+| 4 | Work orders, spare reservation | DONE | Idempotent; no oversell under concurrent calls. |
+| 5 | Messaging, notify, escalate | DONE | Mocked HTTP only. **No real message sent yet.** |
+| 6 | Machine resolver | DONE | |
+| 7 | Corpus, ingestion, upload | DONE | Upload, re-index and delete tested through the API. |
+| 8 | `retrieve_knowledge` | DONE | |
 | 9 | Eval harness | DONE | See results below. |
-| 10 | Voice WebSocket and Live bridge | CODE ONLY | Works against the scripted fake model. **Real Gemini Live never contacted.** The config validates against the SDK offline. |
-| 11 | Operator screen, audio, barge-in | TODO | `web/operator/` is empty. Needs AudioWorklet capture (16 kHz), 24 kHz playback queue, state word, captions, read-back with Yes/Correct, full-screen hazard state, PWA. |
-| 12 | System prompt, grounded answers | CODE ONLY | Prompt and 10 tool declarations written. Behaviour with the real model is unknown. |
-| 13 | Read-back gate | DONE | Enforced in code and tested. A hazard now blocks all writes (found by a test). |
-| 14 | One-call actions behind the gate | DONE | Tested with the scripted model. |
-| 15 | Hazard, downtime, unintelligible handoff | PARTIAL | Backend done and tested. The full-screen stop state needs the UI (task 11). |
-| 16 | Supervisor console and auth | PARTIAL | Login, SSE events and calls API written. Auth checks tested. **No UI** (`web/console/` empty). |
-| 17 | Learning loop | PARTIAL | Close-out note and approve/reject/edit API written. **Untested.** No Approvals UI. |
-| 18 | Admin setup | PARTIAL | CRUD, CSV import, document upload, runtime settings APIs written. **No tests, no UI.** |
-| 19 | Metrics and observability | PARTIAL | `compute_metrics` and `/api/metrics` written, **no tests**. Structured logs exist. Log-based metrics and the Metrics view are TODO. |
-| 20 | Resilience and privacy | CODE ONLY | Reconnect, session cap and failure handling written. Tests for them have not been run. Real Live session resumption is unverified. |
-| 21 | Single-command deployment | TODO | No Dockerfile, no `cloudbuild.yaml`, no deploy script. |
-| 22 | Noise test, README, demo assets | TODO | No README. No noise test has been run. |
+| 10 | Voice WebSocket and Live bridge | CODE ONLY | Tested with the scripted model. **Real Gemini Live never contacted.** |
+| 11 | Operator screen, audio, barge-in | CODE ONLY | `web/operator/`. Served and checked by tests (no inline scripts, touch sizes, contrast). **Mic, playback and barge-in never tried in a browser.** |
+| 12 | System prompt, grounded answers | CODE ONLY | Real model behaviour unknown. |
+| 13 | Read-back gate | DONE | A hazard blocks all writes. |
+| 14 | One-call actions | DONE | |
+| 15 | Hazard, downtime, handoff | DONE | Backend tested. Full-screen stop state built (UI, not device-tested). |
+| 16 | Supervisor console and auth | DONE | `web/console/`. Login, throttling, join links and auth tested. UI checked by hand only. |
+| 17 | Learning loop | DONE | Close-out, then edit, approve and retrieve tested. Reject is not indexed. |
+| 18 | Admin setup | DONE | CRUD, CSV row errors, live reservations kept on edit, runtime rules tested. |
+| 19 | Metrics and observability | PARTIAL | Metrics math and endpoint tested. Metrics view built. **Log-based metrics in Cloud Monitoring not set up.** |
+| 20 | Resilience and privacy | DONE | Reconnect, session cap, model outage, failed messages and out-of-stock all tested. Transcripts only, no audio stored. |
+| 21 | Single-command deployment | CODE ONLY | `infra/deploy.sh`, `cloudbuild.yaml`. Never run. |
+| 22 | Noise test, README, demo | PARTIAL | README done. **Noise test, demo video and real-device run still TODO.** |
 
 ## Measured results (real numbers only)
 
 Retrieval eval, **offline `hash` embedder on the synthetic corpus**:
 - Hit rate: **19 / 20 (95%)**
-- Correct refusals of off-topic queries: **3 / 4 (75%)**. The miss is "canteen la fan sathham varudhu" (0.31), which shares the words "fan" and "noise" with servo-fan tickets.
+- Correct refusals of off-topic queries: **3 / 4 (75%)**. The miss is "canteen la fan sathham varudhu" (score 0.31), which shares "fan" and "noise" with servo-fan tickets.
 
-**Read this carefully:** the corpus and queries were written by the same author with shared vocabulary, and the hash embedder is lexical only. 95% overstates real performance. **The number that matters (real `genai` embedder, Tanglish queries) is not measured yet.**
+The corpus and the queries share vocabulary, and the hash embedder only matches words, so 95% overstates real performance. **The real number (genai embedder, real Tanglish) is not measured yet.** `infra/load_demo.sh` measures it.
 
-Not measured at all: time to first audio (p50/p95), cost per session, noise-test accuracy, Tanglish recognition accuracy.
+End-to-end smoke test, local server with the scripted model: passes. It cites the 12 March ticket and CNC manual page 41, handles a priority correction and files WO-1000 after "aamaam". Latency numbers from the scripted model are meaningless.
+
+Not measured: real time to first audio (p50/p95), cost per session, noise-test accuracy, Tanglish recognition.
 
 ## Known issues and risks
 
-1. **Live console only sees calls on one instance.** The event bus is in-process. Deploy with `max-instances=1`, or replace the bus with a Firestore listener.
-2. **Time-to-first-audio is approximate.** It is measured from the last loud audio chunk, and a noisy hall keeps that timestamp fresh. Needs a better end-of-speech signal.
-3. **Cost per session is not configured.** Set `COST_INR_PER_MILLION_TOKENS_IN/OUT` from Google's current pricing page. Until then the console shows no cost.
-4. **WhatsApp business-initiated messages need approved templates** (`work_order_alert`, `supervisor_alert`). Seed technician numbers are placeholders and are never messaged.
-5. **Live model and region are unverified on your project.** Default is `gemini-live-2.5-flash-native-audio` (confirmed in the Vertex AI docs). Region availability is unchecked.
-6. **Gate "yes" evidence is weak in loud rooms.** The code requires the read-back to be spoken and some operator input afterwards. Loud audio counts as input. The model's reported words and the audit log are the backstop.
-7. **A stray `.` line appeared in `app/config.py` during the session** (not written by us). It was removed. Check `git diff` on that file before committing.
-8. **Hazard detection can false-alarm** (it matches "burning" or "fire" in any context). This is intentional: misses are worse than false alarms.
+1. **One instance only.** The live console and call resume keep state in memory. The deploy pins `--max-instances=1`.
+2. **Time to first audio is approximate.** It is measured from the last loud mic chunk, and constant hall noise keeps that timestamp fresh.
+3. **Cost per session is not configured.** Set `COST_INR_PER_MILLION_TOKENS_IN/OUT` from Google's current pricing page.
+4. **WhatsApp needs approved templates** (`work_order_alert`, `supervisor_alert`), with parameters in the order the code sends them: WO id, machine, priority, summary for work orders; severity, machine, reason for escalations.
+5. **Live model and region are unverified on our project.** `scripts/live_smoke.py` checks both.
+6. **Voice "yes" evidence is weak in loud rooms.** The backstops are the requirement that the read-back be fully spoken, the model's reported words, and the audit log.
+7. **Hazard detection can false-alarm** on words like "burning". This is intentional.
+8. **A stray `.` line appeared in `app/config.py` during development** (not written by us). It is removed. Check `git diff` on that file.
+9. **The scripted stand-in model only understands simple typed phrases.** Do not judge the product's language understanding from it.
+
+## Next milestone: first real run
+
+Do these in order. Each needs a person with the access listed.
+
+| Step | Needs | Done when |
+|------|-------|-----------|
+| 1. `infra/setup.sh` in Cloud Shell | GCP project with billing | Script finishes; passcode recorded |
+| 2. `scripts/live_smoke.py` | Step 1 | Prints `RESULT: OK` and writes an audio file you can play |
+| 3. `infra/deploy.sh` | Step 2 | `/healthz` responds on the Cloud Run URL |
+| 4. `infra/load_demo.sh` | Step 3 | Eval with real embeddings printed; record the number above |
+| 5. Phone call | Android phone, the join QR | Full demo story spoken end to end; barge-in works |
+| 6. WhatsApp | Meta test number + approved templates | A real message lands on a phone |
+| 7. Noise test | Factory noise recording, speaker | Accuracy and latency at about 85 dB recorded here |
 
 ## Where the team can pick up work
 
-These streams are independent. Each can start now.
+| Stream | Needs | Done when |
+|--------|-------|-----------|
+| **A. First real run** (steps 1 to 4 above) | GCP access | Live smoke OK, deployed, real eval number recorded |
+| **B. Device testing** (step 5) | Android and iPhone | Audio, barge-in, wake lock and install-to-home-screen verified; fixes made |
+| **C. WhatsApp** (step 6) | Meta Business account | Templates approved, real messages delivered |
+| **D. Real plant data** | Manuals, tickets, chats from a plant | Uploaded via console; eval re-run with real queries |
+| **E. Log-based metrics** | GCP access | Cloud Monitoring charts for `call_ended`, `escalation`, `gate_rejection` |
+| **F. Demo prep** | Everything above | Noise-test results here, 3-minute script rehearsed, backup video |
+| **G. Scale-out (later)** | Python | Event bus on Firestore or Pub/Sub, so `--max-instances` can be raised |
 
-| Stream | Tasks | Needs | Done when |
-|--------|-------|-------|-----------|
-| **A. Operator screen** | 11, 15 (UI part) | Frontend skill. Works against the fake model (`LIVE_BACKEND=fake`, `?debug=1` text input). | A phone can complete a scripted call: big state word, captions, read-back with Yes/Correct, full-screen stop state, installable. |
-| **B. Supervisor console UI** | 16, 17, 18, 19 (UI parts) | Frontend skill. APIs already exist. | List-and-detail console, approvals inbox with A/E/R keys, admin tables with CSV import, metrics numbers. |
-| **C. Verify the real model** | 2, 10, 12, 20 | A GCP project with Vertex AI billing. | `scripts/live_smoke.py` round-trips audio, then one full real call (gate, tools, barge-in). |
-| **D. Deploy** | 1 (rest), 21 | Docker, a GCP project. | `make deploy` / Cloud Build trigger yields one Cloud Run service; smoke test passes. |
-| **E. Tests for untested code** | 7, 17, 18, 19, 20 | Python skill, no credentials. | Tests for upload, approvals, CSV import (row errors), metrics, and the voice-flow cases never run. |
-| **F. Real data and messaging** | 5, 9 | WhatsApp Business setup, real manuals/tickets/chats. | A real WhatsApp message lands; eval re-run with the real embedder and real documents. |
-| **G. Docs and demo** | 22 | Everything above. | README, noise-test results, demo script, backup video. |
+## Update: round 3 — voice mode, softer UI, dashboard widgets, café demo
 
-Suggested order: **E** first (cheap, finds bugs), then **A + B in parallel**, with **C** as soon as someone has GCP access. **D** and **G** come last.
+**Done and tested (123 tests green, ruff clean, café smoke call passes end to end):**
+- **Jarvis voice mode.** When the mic is on, the operator screen is a phone-call scene: a large
+  orb that reacts to the audio level, a bilingual state line (கேட்கிறேன் / Listening, etc.), the
+  assistant's words as subtitles one sentence at a time, and one Stop button. No chat bubbles,
+  text box or chips in voice mode. The operator's own words are never shown. The read-back card
+  and the red hazard overlay still appear on top. Text chat is unchanged.
+- **Softer palette** (soft deep-slate bg, gentler blue accent, warmer greys), mirrored across the
+  operator and console. Emoji icons replaced with line SVGs. WCAG AA holds (checked in tests).
+- **Dashboard widgets.** A call now leads with labelled widgets (machine + status, what happened,
+  parts, assigned to, how it was resolved, escalated, outcome); the transcript is behind a
+  "Show conversation" toggle. New **Help** tab explains every part in plain words.
+- **Café / cloud-kitchen demo data** replaces the CNC factory: espresso machines, oven, mixer,
+  fryer, chiller, dishwasher. Demo story on Espresso Machine 1 (steam gone + water leak → group
+  head gasket, 12 March ticket + espresso manual). Chiller relay is deliberately out of stock.
+  Eval 18/20 on the offline embedder.
 
-## How to run what exists
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install -e ".[dev]"
-.\.venv\Scripts\python data/generate.py                 # regenerate the synthetic corpus (optional)
-.\.venv\Scripts\python -m app.cli ingest               # seed + index the corpus
-.\.venv\Scripts\python -m app.cli eval                 # retrieval hit rate
-.\.venv\Scripts\python -m pytest -q --timeout=25       # tests
-```
+**Still needs a manual check on a real device/browser (cannot be verified in the sandbox):**
+the orb animation, microphone capture, audio playback, browser text-to-speech, and a real
+Gemini Live voice call. Run `scripts\live_smoke.py` for the model, then open the operator screen
+on a phone over the Cloudflare HTTPS link.

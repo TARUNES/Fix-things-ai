@@ -50,7 +50,23 @@ class Container:
             "plant_name": stored.get("plant_name", s.plant_name),
             "max_session_seconds": stored.get("max_session_seconds", s.max_session_seconds),
             "unintelligible_limit": stored.get("unintelligible_limit", s.unintelligible_limit),
+            # agent: how operators reach it and how it sounds
+            "chat_enabled": stored.get("chat_enabled", s.chat_enabled),
+            "call_enabled": stored.get("call_enabled", s.call_enabled),
+            "greeting": stored.get("greeting", s.greeting),
+            "live_voice": stored.get("live_voice", s.live_voice),
+            "live_language_hint": stored.get("live_language_hint", s.live_language_hint),
+            "vad_start_sensitivity": stored.get("vad_start_sensitivity", s.vad_start_sensitivity),
+            "vad_end_sensitivity": stored.get("vad_end_sensitivity", s.vad_end_sensitivity),
+            "vad_silence_ms": stored.get("vad_silence_ms", s.vad_silence_ms),
         }
+
+    def live_options(self) -> dict:
+        """Per-call Live settings taken from the runtime (console-editable) configuration."""
+        r = self.runtime()
+        keys = ("live_voice", "live_language_hint", "vad_start_sensitivity",
+                "vad_end_sensitivity", "vad_silence_ms")
+        return {k: r[k] for k in keys}
 
 
 def build_live_backend(settings: Settings) -> LiveBackend:

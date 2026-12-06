@@ -41,9 +41,20 @@ async def create_session(body: dict = Body(default_factory=dict),
         if slot and slot.detached_at and not slot.state.ended:
             sid = str(resume)
     token = auth.sign(s.session_secret, {"t": "ws", "sid": sid, "label": label}, s.ws_token_seconds)
+    runtime = c.runtime()
     return {"token": token, "sid": sid, "resumed": sid == resume,
-            "plant": c.runtime()["plant_name"], "debug": s.allow_text_input,
-            "max_seconds": c.runtime()["max_session_seconds"]}
+            "plant": runtime["plant_name"],
+            "modes": {"chat": runtime["chat_enabled"], "call": runtime["call_enabled"]},
+            # "scripted" = the test stand-in, which cannot hear; the screen warns about it.
+            "voice": "live" if s.live_backend == "genai" else "scripted",
+            "max_seconds": runtime["max_session_seconds"]}
+
+
+@router.get("/api/modes")
+async def modes(c: Container = Depends(get_container)) -> dict:
+    """Public: which ways of talking to the agent are switched on (no secrets)."""
+    r = c.runtime()
+    return {"chat": r["chat_enabled"], "call": r["call_enabled"], "plant": r["plant_name"]}
 
 
 def _same_origin(ws: WebSocket) -> bool:

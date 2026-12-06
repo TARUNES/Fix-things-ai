@@ -1,8 +1,13 @@
-"""Generate the SYNTHETIC demo corpus: manuals (PDF), tickets (CSV), repair chats (txt),
-seed data (machines, technicians, inventory) and the retrieval eval set.
+"""Generate the SYNTHETIC demo corpus for a 3D-PRINT FARM, so a modern hackathon audience
+instantly gets the machines (FDM printers, a resin printer, a filament dryer) and the faults
+(nozzle clogs, bed adhesion, layer shift, FEP film, LCD, wet filament).
 
-Deterministic (fixed seed), so results are reproducible. All content is fictional and must
-not be used for real maintenance. Replace /data/corpus with your plant's real documents.
+Outputs (the schema the pipeline expects):
+  data/seed/{machines,technicians,inventory}.json
+  data/corpus/manuals/*.pdf, data/corpus/tickets/tickets.csv, data/corpus/chats/*.txt
+  data/eval/{queries,negatives,ground_truth}.json
+
+Deterministic (fixed seed). All content is fictional and not for real maintenance.
 
     python data/generate.py
 """
@@ -17,211 +22,162 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SEED, CORPUS, EVAL = ROOT / "seed", ROOT / "corpus", ROOT / "eval"
-TODAY = date(2026, 11, 30)  # corpus ends just before the demo date
+TODAY = date(2026, 11, 30)
 rng = random.Random(42)
 
-# ---------------------------------------------------------------- machines / people / stock
-TAMIL_NUM = {1: "onnu", 3: "moonu", 5: "anju", 8: "ettu", 2: "rendu"}
+# machine id -> (name, type, spoken aliases)
 MACHINES = [
-    ("cnc-1", "CNC 1", "cnc", "seeyen"), ("cnc-3", "CNC 3", "cnc", "seeyen"),
-    ("cnc-5", "CNC 5", "cnc", "seeyen"), ("cnc-8", "CNC 8", "cnc", "seeyen"),
-    ("hyd-1", "Hydraulic Press 1", "hydraulic", "hydraulic press"),
-    ("hyd-2", "Hydraulic Press 2", "hydraulic", "hydraulic press"),
-    ("loom-1", "Loom 1", "loom", "loom"), ("loom-2", "Loom 2", "loom", "loom"),
-    ("loom-5", "Loom 5", "loom", "loom"),
+    ("printer-a1", "Printer A1", "fdm", ["printer a1", "printer one", "a1 printer", "fdm 1"]),
+    ("printer-a2", "Printer A2", "fdm", ["printer a2", "printer two", "a2 printer", "fdm 2"]),
+    ("printer-a3", "Printer A3", "fdm", ["printer a3", "printer three", "a3 printer", "fdm 3"]),
+    ("printer-a4", "Printer A4", "fdm", ["printer a4", "printer four", "a4 printer", "fdm 4"]),
+    ("printer-a5", "Printer A5", "fdm", ["printer a5", "printer five", "a5 printer", "fdm 5"]),
+    ("printer-a6", "Printer A6", "fdm", ["printer a6", "printer six", "a6 printer", "fdm 6"]),
+    ("fdm-xl-1", "FDM XL 1", "fdm", ["fdm xl one", "xl printer one", "large format one"]),
+    ("fdm-xl-2", "FDM XL 2", "fdm", ["fdm xl two", "xl printer two", "large format two"]),
+    ("resin-1", "Resin Printer 1", "resin", ["resin printer", "resin one", "sla printer", "resin 1"]),
+    ("resin-2", "Resin Printer 2", "resin", ["resin two", "resin printer two", "sla printer two", "resin 2"]),
+    ("filament-dryer", "Filament Dryer", "dryer", ["dryer", "filament dryer"]),
+    ("filament-dryer-2", "Filament Dryer 2", "dryer", ["dryer two", "filament dryer two", "dryer 2"]),
 ]
 TECHS = [
-    ("murugan", "Murugan", ["cnc", "hydraulic"]), ("selvi", "Selvi", ["cnc"]),
-    ("karthik", "Karthik", ["hydraulic"]), ("anbu", "Anbu", ["loom"]),
-    ("lakshmi", "Lakshmi", ["loom", "hydraulic"]),
+    ("arjun", "Arjun", ["fdm"]),
+    ("meera", "Meera", ["resin", "dryer"]),
+    ("sanjay", "Sanjay", ["fdm", "resin"]),
+    ("nithya", "Nithya", ["fdm", "dryer"]),
+    ("vikram", "Vikram", ["fdm", "resin"]),
+    ("zubin", "Zubin", ["fdm", "dryer"]),
+    ("farah", "Farah", ["resin", "dryer"]),
 ]
 
-# fault: id -> data. parts: (part_id, name). dt = typical downtime minutes.
+# fault id -> data. part=(PART-ID, name). dt = typical downtime minutes.
 FAULTS = {
-    "spindle_bearing": dict(
-        type="cnc", sym=["Spindle vibration and rising noise above 8000 rpm",
-                         "Excessive spindle vibration, whining sound at high speed"],
-        cause="Worn spindle bearing set; preload lost", fix="Replaced spindle bearing set and reset preload; ran 30 min warm-up cycle, vibration within limits",
-        part=("BRG-7010", "Spindle bearing 7010"), dt=240,
-        q=["spindle la vibration aagudhu, high speed la sathham varudhu",
-           "spindle romba alluthu, bearing problem pola irukku"],
-        chat=["{m} la spindle la vibration romba irukku, sathham um varudhu",
-              "Bearing pochu pola irukku. High rpm la vibrate aagudha?",
-              "Aamaam, 8000 rpm ku mela romba vibrate aagudhu",
-              "Spindle bearing 7010 maathanum. Stock check pannu, naan vaaren",
-              "Bearing maathitten, preload set pannitten. Ippo vibration illa"]),
-    "coolant_pump_seal": dict(
-        type="cnc", sym=["Coolant leaking from coolant pump housing onto the floor",
-                         "Coolant leak at pump shaft, level dropping every shift"],
-        cause="Worn mechanical seal on the coolant pump shaft", fix="Replaced coolant pump mechanical seal (manual page 41), cleaned tank, checked for leaks at full pressure",
-        part=("SEAL-CP22", "Coolant pump seal 22mm"), dt=90,
-        q=["coolant pump kitta leak aagudhu, thanni kasiyudhu",
-           "coolant leak aagudhu, pump seal pochu pola"],
-        chat=["{m} la coolant pump kitta leak aagudhu, kila thanni nikkudhu",
-              "Pump seal pochu pola irukku. Shaft kitta paaru, ozhugudha?",
-              "Aamaam shaft kitta irundhu thaan ozhugudhu",
-              "Seal 22mm maathanum, manual page 41 la procedure irukku",
-              "Seal maathitten. Leak illa, coolant level normal"]),
-    "chip_conveyor": dict(
-        type="cnc", sym=["Chip conveyor stops and motor trips on overload",
-                         "Chip conveyor jammed with long swarf, belt not moving"],
-        cause="Long chips wrapped around the conveyor; shear pin broken", fix="Cleared swarf, replaced shear pin and re-tensioned the conveyor chain",
-        part=("PIN-SH6", "Conveyor shear pin 6mm"), dt=45,
-        q=["chip conveyor nikkudhu, chips stuck aagudhu",
-           "conveyor jam aagi motor trip aagudhu"],
-        chat=["{m} chip conveyor nikkudhu, motor trip aagudhu",
-              "Chips suthikittu irukkum. Shear pin paaru",
-              "Shear pin odanjirukku",
-              "Pudhu pin podu, chain tension um paaru",
-              "Pin maathitten, conveyor odudhu"]),
-    "atc_alignment": dict(
-        type="cnc", sym=["Tool changer drops tool during change",
-                         "ATC arm misaligned, tool not seating in spindle"],
-        cause="ATC arm position drifted; gripper spring weak", fix="Re-taught ATC arm position and replaced gripper spring",
-        part=("SPR-ATC", "ATC gripper spring"), dt=120,
-        q=["tool changer tool ah drop pannudhu",
-           "ATC la tool sariya sit aagala, alignment problem"],
-        chat=["{m} la tool change appo tool keezhe vizhudhu",
-              "ATC arm alignment poirukkum. Gripper spring um paaru",
-              "Spring konjam loose ah irukku",
-              "Spring maathi arm position re-teach pannu",
-              "Done, ippo tool nalla sit aagudhu"]),
-    "servo_overheat": dict(
-        type="cnc", sym=["X-axis servo motor overheating, alarm 414",
-                         "Servo overheat alarm on X axis after 2 hours running"],
-        cause="Blocked cooling fan filter and failing fan", fix="Cleaned fan filter, replaced servo cooling fan; temperature stable at 55C",
-        part=("FAN-SV80", "Servo cooling fan 80mm"), dt=60,
-        q=["X axis servo motor romba soodu aagudhu, alarm varudhu",
-           "servo overheat alarm 414 varudhu"],
-        chat=["{m} X axis servo romba soodu, alarm 414 varudhu",
-              "Fan filter dust adachirukkum. Fan sutthudha paaru",
-              "Fan slow ah sutthudhu",
-              "Fan maathidu, filter um clean pannu",
-              "Maathitten, temperature normal ah irukku"]),
-    "lube_low": dict(
-        type="cnc", sym=["Lubrication low-level alarm and grinding noise from slideways",
-                         "Axis slideway noisy, central lube not delivering"],
-        cause="Cracked lube line fitting leaking oil; reservoir ran low", fix="Replaced lube line fitting, refilled reservoir, bled the lines",
-        part=("LUBE-FIT4", "Lube line fitting 4mm"), dt=50,
-        q=["lubrication low level alarm varudhu, axis la sathham",
-           "lube oil kammi, slide way la grinding sathham"],
-        chat=["{m} lube low alarm varudhu, axis la grinding sathham",
-              "Lube line la leak irukkum. Fitting paaru",
-              "Fitting la crack irukku, oil ozhugudhu",
-              "Fitting maathi reservoir fill pannu, line bleed pannu",
-              "Done, lube pressure normal"]),
-    "chuck_pressure": dict(
-        type="cnc", sym=["Hydraulic chuck clamp pressure dropping during cut",
-                         "Workpiece loosens in chuck, clamp pressure low alarm"],
-        cause="Accumulator pre-charge lost", fix="Re-charged accumulator with nitrogen to spec and tested clamp hold for 1 hour",
-        part=("ACC-CH2", "Chuck accumulator 2L"), dt=100,
-        q=["chuck clamp pressure kammi aagudhu",
-           "hydraulic chuck la pressure drop, job loose aagudhu"],
-        chat=["{m} chuck pressure kammi aagudhu, job loose aagudhu",
-              "Accumulator charge poirukkum",
-              "Pressure gauge 20 bar dhaan kaattudhu",
-              "Nitrogen charge pannu, leak check pannu",
-              "Charge pannitten, pressure hold aagudhu"]),
-    "pump_cavitation": dict(
-        type="hydraulic", sym=["Hydraulic pump whining noise and foamy oil in tank",
-                               "Pump cavitation noise, oil foaming at reservoir"],
-        cause="Clogged suction strainer and low oil level", fix="Replaced suction strainer, topped up oil to the mark and bled air from the line",
-        part=("FLT-SUC10", "Suction strainer 10 micron"), dt=75,
-        q=["hydraulic pump la whining sathham, oil la nurai varudhu",
-           "pump romba sathham, oil foam aagudhu"],
-        chat=["{m} pump la whining sathham, oil la nurai varudhu",
-              "Suction strainer adachirukkum. Oil level um paaru",
-              "Oil level kammi dhaan",
-              "Strainer maathi oil top up pannu, air bleed pannu",
-              "Done, sathham illa"]),
-    "hose_hot_oil": dict(
-        type="hydraulic", sym=["Hot oil spraying from high-pressure hose",
-                               "Hydraulic hose burst, hot oil leak near the ram"],
-        cause="Hose fatigue at the crimp; abrasion from rubbing on frame", fix="Machine isolated and depressurised by authorised technician; hose replaced and routed with clamp",
-        part=("HOS-12", "Hydraulic hose 12mm 3000psi"), dt=180,
-        q=["hydraulic hose la hot oil leak aagudhu",
-           "press hose fail aagi oil spray aagudhu"],
-        chat=["{m} hose la hot oil leak, spray aagudhu!",
-              "Udane machine stop pannu, pakkam pogaadha. Supervisor ku sollu",
-              "Stop pannitten, pressure release pannitten",
-              "Hose maathanum, authorised technician mattum maathanum",
-              "Hose maathitten, clamp pottu route sari pannitten"]),
-    "pressure_low": dict(
-        type="hydraulic", sym=["System pressure not reaching set value",
-                               "Hydraulic pressure stuck at 60% of set point"],
-        cause="Worn relief valve spring venting early", fix="Replaced relief valve cartridge and set pressure to 180 bar",
-        part=("VLV-RLF", "Relief valve cartridge"), dt=110,
-        q=["press la pressure set value ku varala",
-           "system pressure kammi, relief valve problem pola"],
-        chat=["{m} pressure set value ku varala, 110 bar dhaan",
-              "Relief valve spring weak ah irukkum",
-              "Valve la hissing sathham varudhu",
-              "Relief valve cartridge maathi 180 bar set pannu",
-              "Maathitten, pressure 180 varudhu"]),
-    "cylinder_drift": dict(
-        type="hydraulic", sym=["Ram cylinder drifts downward when held",
-                               "Press cylinder cannot hold position, slow drift"],
-        cause="Worn piston seal bypassing oil", fix="Replaced piston seal kit and honed the bore lightly",
-        part=("SEAL-PST50", "Piston seal kit 50mm"), dt=200,
-        q=["cylinder thaanaa keezhe irangudhu",
-           "press cylinder drift aagudhu, hold aagala"],
-        chat=["{m} cylinder thaanaa keezhe irangudhu",
-              "Piston seal bypass aagudhu pola",
-              "Hold pannina 5 mm drift aagudhu",
-              "Seal kit maathanum, bore um paaru",
-              "Seal kit maathitten, drift illa"]),
-    "warp_break": dict(
-        type="loom", sym=["Frequent warp thread breaks in the same zone",
-                          "Warp breaks increased, reed wires damaged"],
-        cause="Damaged reed wires and worn heddles cutting the yarn", fix="Replaced reed section and worn heddles; warp breaks back to normal",
-        part=("REED-120", "Reed section 120 dent"), dt=70,
-        q=["loom la warp thread adikadi aruthu pogudhu",
-           "warp break romba, reed la problem irukku pola"],
-        chat=["{m} la warp thread adikadi aruthu pogudhu",
-              "Reed la damage irukkum. Oru zone la mattum dhaana?",
-              "Aamaam, left side la mattum",
-              "Reed section maathu, heddle um paaru",
-              "Maathitten, break kammi aachu"]),
-    "weft_sensor": dict(
-        type="loom", sym=["Weft sensor causing false stops",
-                          "Loom stops with weft break alarm but no break found"],
-        cause="Dust on weft sensor lens and loose connector", fix="Cleaned sensor lens, re-seated connector, recalibrated sensitivity",
-        part=("SNS-WEFT", "Weft sensor"), dt=30,
-        q=["weft sensor false stop pannudhu",
-           "loom thaanaa nikkudhu, weft sensor sariya illa"],
-        chat=["{m} thaanaa nikkudhu, weft break nu kaattudhu aana break illa",
-              "Sensor la dust irukkum. Connector um paaru",
-              "Connector konjam loose",
-              "Lens clean pannu, connector tight pannu, calibrate pannu",
-              "Done, false stop illa"]),
-    "rapier_belt": dict(
-        type="loom", sym=["Rapier drive belt slipping, missed picks",
-                          "Weft picks missing, rapier belt loose and glazed"],
-        cause="Worn drive belt losing tension", fix="Replaced rapier drive belt and set tension to specification",
-        part=("BLT-RAP", "Rapier drive belt"), dt=65,
-        q=["rapier belt slip aagudhu, pick miss aagudhu",
-           "loom la weft pick miss, belt loose pola"],
-        chat=["{m} la rapier belt slip aagudhu, pick miss aagudhu",
-              "Belt glaze aagiirukkum, tension paaru",
-              "Tension kammi, belt shiny ah irukku",
-              "Pudhu belt podu, tension set pannu",
-              "Belt maathitten, pick miss illa"]),
-    "brake_slip": dict(
-        type="loom", sym=["Loom brake slipping, machine overruns after stop",
-                          "Brake pad worn, loom keeps turning after stop signal"],
-        cause="Worn brake pads and oil contamination", fix="Replaced brake pads and degreased the brake disc",
-        part=("BRK-PAD", "Loom brake pad set"), dt=55,
-        q=["loom brake slip aagudhu, overrun aagudhu",
-           "machine nikkaama konjam odudhu, brake pad pochu"],
-        chat=["{m} brake slip aagudhu, stop pannaalum konjam odudhu",
-              "Brake pad pochu pola. Oil patta?",
-              "Konjam oil irukku disc la",
-              "Pad maathi disc degrease pannu",
-              "Done, brake nalla pidikkudhu"]),
+    "nozzle_clog": dict(
+        type="fdm",
+        sym=["Under-extrusion and clicking, the 0.4mm nozzle is partly clogged",
+             "No filament coming out, nozzle fully clogged"],
+        cause="Clogged 0.4mm nozzle",
+        fix="Replaced the 0.4mm nozzle and did a cold pull (FDM manual page 7)",
+        part=("NOZ-04", "0.4mm brass nozzle"), dt=30,
+        q=["printer a1 la nozzle block aagudhu, under extrusion, clicking sound",
+           "nozzle clog aagudhu, filament varala"],
+        chat=["{m} la under extrusion, clicking sound varudhu",
+              "Nozzle block aagi irukkum. Cold pull pannu",
+              "Aamaam, filament seekram varala",
+              "0.4mm nozzle maathanum, manual page 7 la steps irukku",
+              "Nozzle maathi cold pull pannitten. Ippo clean ah varudhu"]),
+    "bed_adhesion": dict(
+        type="fdm",
+        sym=["First layer not sticking, prints detach from the bed",
+             "Warping, the print lifts off the build plate"],
+        cause="Poor first-layer adhesion and a worn build sheet",
+        fix="Re-levelled the bed, set the Z-offset and replaced the PEI build sheet",
+        part=("PEI-SHEET", "PEI build sheet"), dt=25,
+        q=["first layer ottala, print detach aagudhu",
+           "bed la print warp aagudhu, corner lift"],
+        chat=["{m} la first layer ottala, print detach aagudhu",
+              "Bed level check pannu, PEI sheet pochu pola",
+              "Aamaam, corner lift aagudhu",
+              "Bed level pannu, Z-offset set pannu, PEI sheet maathu",
+              "Level pannitten, sheet maathitten. Ippo stick aagudhu"]),
+    "layer_shift": dict(
+        type="fdm",
+        sym=["Layer shift mid-print, the print is misaligned",
+             "Shifted layers, the drive belt is loose"],
+        cause="Loose GT2 drive belt and a slipping pulley grub screw",
+        fix="Tensioned the GT2 belt and tightened the pulley grub screw",
+        part=("BELT-GT2", "GT2 drive belt"), dt=40,
+        q=["layer shift aagudhu, print misalign aagudhu",
+           "print shift aagudhu, belt loose pola"],
+        chat=["{m} la layer shift aagudhu, print misalign",
+              "Belt loose ah irukkum. Pulley grub screw paaru",
+              "Aamaam, belt konjam loose",
+              "GT2 belt tension pannu, grub screw tighten pannu",
+              "Tension pannitten, shift illa"]),
+    "extruder_jam": dict(
+        type="fdm",
+        sym=["Extruder clicking and the filament is grinding",
+             "Jam in the bowden tube, extruder skipping"],
+        cause="Worn PTFE bowden tube causing jams",
+        fix="Replaced the PTFE bowden tube and cleared the jam",
+        part=("PTFE-TUBE", "PTFE bowden tube"), dt=35,
+        q=["extruder click pannudhu, filament grind aagudhu",
+           "bowden tube la jam aagudhu, extruder skip"],
+        chat=["{m} la extruder click pannudhu, filament grind aagudhu",
+              "Bowden tube pochu pola, jam aagudhu",
+              "Aamaam, filament skip aagudhu",
+              "PTFE tube maathi jam clear pannu",
+              "Tube maathitten, smooth ah feed aagudhu"]),
+    "hotend_thermistor": dict(
+        type="fdm",
+        sym=["Hotend temperature spiking, thermal runaway alarm",
+             "Heater error and a burning smell from the hotend"],
+        cause="Failing thermistor and a loose heater cartridge",
+        fix="Replaced the hotend thermistor and reseated the heater cartridge",
+        part=("THRM-100", "Hotend thermistor"), dt=50,
+        q=["hotend temperature spike aagudhu, thermal runaway alarm",
+           "hotend la burning smell varudhu, heater error"],
+        chat=["{m} la hotend temperature spike aagudhu, alarm varudhu",
+              "Udane printer stop pannu, burning smell na risk. Supervisor ku sollu",
+              "Stop pannitten",
+              "Thermistor maathi heater reseat pannanum, authorised technician mattum",
+              "Thermistor maathitten, temperature stable"]),
+    "resin_fep": dict(
+        type="resin",
+        sym=["Prints sticking to the FEP, the resin tank is cloudy",
+             "FEP film clouded, resin prints failing"],
+        cause="Worn FEP film in the resin vat",
+        fix="Replaced the FEP film and re-tensioned the vat",
+        part=("FEP-FILM", "nFEP film"), dt=45,
+        q=["resin tank la FEP cloudy aagudhu, print stick aagudhu",
+           "resin print fail aagudhu, FEP film pochu"],
+        chat=["{m} la print FEP la stick aagudhu, tank cloudy",
+              "FEP film pochu pola. Tank la scratch irukka?",
+              "Aamaam, cloudy ah irukku",
+              "FEP film maathi vat re-tension pannu",
+              "Film maathitten, print release aagudhu"]),
+    "resin_lcd": dict(
+        type="resin",
+        sym=["Resin prints failing, the mono LCD has dead pixels",
+             "Exposure uneven, the mono LCD is worn out"],
+        cause="Worn 6K mono LCD panel",
+        fix="Replaced the 6K mono LCD and recalibrated exposure",
+        part=("LCD-6K", "6K mono LCD"), dt=60,
+        q=["resin print fail aagudhu, LCD dead pixel irukku",
+           "resin la exposure uneven, LCD maathanum"],
+        chat=["{m} la resin print fail, LCD la dead pixel",
+              "Mono LCD worn out aagi irukkum",
+              "Aamaam, exposure uneven",
+              "6K mono LCD maathi exposure calibrate pannu",
+              "LCD maathitten, print sharp ah irukku"]),
+    "dryer_heater": dict(
+        type="dryer",
+        sym=["Filament dryer not heating, the filament stays wet",
+             "Dryer heater dead, humidity staying high"],
+        cause="Failed dryer heating element",
+        fix="Replaced the filament dryer heating element",
+        part=("DRY-HEAT", "Dryer heating element"), dt=30,
+        q=["filament dryer heat aagala, filament wet ah irukku",
+           "dryer la heat varala, humidity high"],
+        chat=["{m} heat aagala, filament wet ah irukku",
+              "Heating element fail aagi irukkum",
+              "Aamaam, dryer cold ah irukku",
+              "Dryer heating element maathu",
+              "Element maathitten, heat vanthudhu"]),
 }
 
-# stock: part -> qty (VLV-RLF = 0 on purpose, to exercise the out-of-stock path)
-STOCK_OVERRIDE = {"BRG-7010": 3, "SEAL-CP22": 4, "VLV-RLF": 0, "HOS-12": 2}
+# LCD kept at 0 to exercise the out-of-stock path
+STOCK_OVERRIDE = {"NOZ-04": 6, "LCD-6K": 0, "FEP-FILM": 3}
+
+# Additional non-fault stock makes the setup/inventory screens feel like a working stores room.
+EXTRA_PARTS = [
+    dict(id="bed-24v", name="24V heated bed assembly", qty=2, reserved=0, machine_compat=["fdm"]),
+    dict(id="extruder-kit", name="Dual-drive extruder gear kit", qty=5, reserved=0, machine_compat=["fdm"]),
+    dict(id="nozzle-06", name="0.6mm hardened steel nozzle", qty=8, reserved=0, machine_compat=["fdm"]),
+    dict(id="silicone-sock", name="Hotend silicone sock", qty=12, reserved=0, machine_compat=["fdm"]),
+    dict(id="resin-vat", name="Replacement resin vat", qty=2, reserved=0, machine_compat=["resin"]),
+    dict(id="dryer-filter", name="Dryer recirculation filter", qty=6, reserved=0, machine_compat=["dryer"]),
+]
 FAULT_ORDER = list(FAULTS)
 
 
@@ -232,51 +188,44 @@ def machines_of(ftype: str) -> list[tuple]:
 def write_seed() -> None:
     SEED.mkdir(parents=True, exist_ok=True)
     machines = []
-    for mid, name, mtype, spoken in MACHINES:
-        num = int(name.split()[-1])
-        word = TAMIL_NUM.get(num, str(num))
-        aliases = {name, name.replace(" ", "-"), name.replace(" ", "").lower(),
-                   f"{spoken} {word}", f"{spoken} {num}"}
-        if mtype == "cnc":
-            aliases |= {f"see en see {word}", f"cnc {word}"}
-        machines.append(dict(id=mid, name=name, plant="Demo Plant", type=mtype,
-                             aliases=sorted(aliases - {name}), active=True))
+    for mid, name, mtype, aliases in MACHINES:
+        al = set(aliases) | {name, name.replace(" ", "-"), name.replace(" ", "").lower()}
+        machines.append(dict(id=mid, name=name, plant="Print Farm", type=mtype,
+                             aliases=sorted(a for a in al if a != name), active=True))
     technicians = [dict(id=tid, name=name, whatsapp_number=f"+91000000000{i + 1}",
                         telegram_chat_id="", skills=skills, on_shift=True)
                    for i, (tid, name, skills) in enumerate(TECHS)]
-    seen: dict[str, tuple] = {}
+    parts: dict[str, tuple] = {}
     for f in FAULTS.values():
-        seen[f["part"][0]] = (f["part"][1], f["type"])
+        parts[f["part"][0]] = (f["part"][1], f["type"])
     inventory = [dict(id=pid.lower(), name=n, qty=STOCK_OVERRIDE.get(pid, rng.randint(2, 8)),
-                      reserved=0, machine_compat=[t]) for pid, (n, t) in sorted(seen.items())]
+                      reserved=0, machine_compat=[t]) for pid, (n, t) in sorted(parts.items())]
+    inventory.extend(EXTRA_PARTS)
     (SEED / "machines.json").write_text(json.dumps(machines, indent=2), encoding="utf-8")
     (SEED / "technicians.json").write_text(json.dumps(technicians, indent=2), encoding="utf-8")
     (SEED / "inventory.json").write_text(json.dumps(inventory, indent=2), encoding="utf-8")
 
 
-# ---------------------------------------------------------------- tickets
 def write_tickets(truth: dict) -> None:
-    CORPUS.joinpath("tickets").mkdir(parents=True, exist_ok=True)
-    rows = []
-    # the demo story: CNC-3, 12 March 2026
-    rows.append(dict(
-        ticket_id="TKT-0312", date="2026-03-12", machine="CNC 3",
-        symptom="Spindle vibration at high rpm and coolant leaking near the spindle housing",
-        root_cause="Coolant leak from worn pump seal contaminated the spindle bearing; bearing worn",
-        fix="Replaced spindle bearing 7010 and coolant pump seal (see manual page 41). Preload reset, 30 min warm-up OK",
-        parts_used="BRG-7010 x1, SEAL-CP22 x1", notes="Downtime 4h. Check coolant seal whenever spindle vibration appears."))
-    truth["TKT-0312"] = ["spindle_bearing", "coolant_pump_seal"]
-    for i in range(59):
+    (CORPUS / "tickets").mkdir(parents=True, exist_ok=True)
+    rows = [dict(
+        ticket_id="TKT-0312", date="2026-03-12", machine="Printer A1",
+        symptom="Under-extrusion and clicking on Printer A1; the 0.4mm nozzle is clogged",
+        root_cause="Clogged 0.4mm nozzle starving the hotend of filament",
+        fix="Replaced the 0.4mm nozzle and did a cold pull (see FDM manual page 7)",
+        parts_used="NOZ-04 x1", notes="Downtime 30 min. Check the nozzle whenever you see clicking or under-extrusion.")]
+    truth["TKT-0312"] = ["nozzle_clog"]
+    for i in range(71):
         fid = FAULT_ORDER[i % len(FAULT_ORDER)]
         f = FAULTS[fid]
         machine = rng.choice(machines_of(f["type"]))
-        when = TODAY - timedelta(days=rng.randint(10, 520))
+        when = TODAY - timedelta(days=rng.randint(10, 420))
         tid = f"TKT-{1001 + i}"
         rows.append(dict(
             ticket_id=tid, date=when.isoformat(), machine=machine[1],
             symptom=rng.choice(f["sym"]), root_cause=f["cause"], fix=f["fix"],
             parts_used=f"{f['part'][0]} x1",
-            notes=f"Downtime {f['dt'] + rng.randint(-15, 40)} min. Technician: {rng.choice(TECHS)[1]}."))
+            notes=f"Downtime {f['dt'] + rng.randint(-10, 30)} min. Technician: {rng.choice(TECHS)[1]}."))
         truth[tid] = [fid]
     path = CORPUS / "tickets" / "tickets.csv"
     with path.open("w", newline="", encoding="utf-8") as fh:
@@ -285,115 +234,109 @@ def write_tickets(truth: dict) -> None:
         w.writerows(rows)
 
 
-# ---------------------------------------------------------------- chats
 def write_chats(truth: dict) -> None:
     (CORPUS / "chats").mkdir(parents=True, exist_ok=True)
-    lines: list[str] = []
     entries = []
     for i in range(40):
         fid = FAULT_ORDER[i % len(FAULT_ORDER)]
         f = FAULTS[fid]
         machine = rng.choice(machines_of(f["type"]))
-        when = TODAY - timedelta(days=rng.randint(5, 480))
+        when = TODAY - timedelta(days=rng.randint(5, 380))
         if i == 0:  # the demo story thread
-            fid, f, machine, when = "coolant_pump_seal", FAULTS["coolant_pump_seal"], MACHINES[1], date(2026, 3, 11)
+            fid, f, machine, when = ("nozzle_clog", FAULTS["nozzle_clog"], MACHINES[0],
+                                     date(2026, 3, 11))
         entries.append((when, fid, f, machine))
     entries.sort(key=lambda e: e[0])
-    operators = ["Ravi", "Suresh", "Kumar", "Priya"]
+    operators = ["Ravi", "Suresh", "Kumar", "Anita"]
+    lines = []
     for when, fid, f, machine in entries:
         op, tech = rng.choice(operators), rng.choice(TECHS)[1]
-        h = rng.randint(6, 20)
         d = f"{when.day:02d}/{when.month:02d}/{when.year % 100:02d}"
+        h = rng.randint(7, 20)
         for j, text in enumerate(f["chat"]):
             who = op if j in (0, 2) else tech
             lines.append(f"{d}, {h:02d}:{(j * 7 + 3) % 60:02d} - {who}: {text.format(m=machine[1])}")
-        truth[f"Plant Repairs Chat {when.isoformat()}"] = truth.get(
-            f"Plant Repairs Chat {when.isoformat()}", []) + [fid]
-    (CORPUS / "chats" / "Plant_Repairs_Chat.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        key = f"Print Farm Repairs Chat {when.isoformat()}"
+        truth[key] = truth.get(key, []) + [fid]
+    (CORPUS / "chats" / "Print_Farm_Repairs_Chat.txt").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8")
 
 
-# ---------------------------------------------------------------- manuals
-CNC_SUBSYSTEMS = [
-    ("Spindle assembly", "spindle_bearing", "Spindle bearing 7010 (BRG-7010)"),
-    ("Spindle drive motor and belt", None, "Drive belt B-1180"),
-    ("X-axis servo drive", "servo_overheat", "Servo cooling fan 80mm (FAN-SV80)"),
-    ("Y-axis servo drive", None, "Ball screw nut kit"),
-    ("Z-axis servo drive", None, "Brake coil assembly"),
-    ("Automatic tool changer (ATC)", "atc_alignment", "ATC gripper spring (SPR-ATC)"),
-    ("Chip conveyor", "chip_conveyor", "Conveyor shear pin 6mm (PIN-SH6)"),
-    ("Central lubrication system", "lube_low", "Lube line fitting 4mm (LUBE-FIT4)"),
-    ("Hydraulic chuck and clamp", "chuck_pressure", "Chuck accumulator 2L (ACC-CH2)"),
-    ("Electrical cabinet and cooling", None, "Cabinet filter mat"),
-    ("Door interlock and safety circuit", None, "Interlock switch assembly"),
-    ("Coolant pump and filtration", "coolant_pump_seal", "Coolant pump seal 22mm (SEAL-CP22)"),
+FDM_SUB = [
+    ("Hotend and nozzle", "nozzle_clog", "0.4mm brass nozzle (NOZ-04)"),
+    ("Build plate and bed", "bed_adhesion", "PEI build sheet (PEI-SHEET)"),
+    ("Motion and belts", "layer_shift", "GT2 drive belt (BELT-GT2)"),
+    ("Extruder and bowden", "extruder_jam", "PTFE bowden tube (PTFE-TUBE)"),
+    ("Thermal and safety", "hotend_thermistor", "Hotend thermistor (THRM-100)"),
+]
+RESIN_SUB = [
+    ("Resin vat and FEP", "resin_fep", "nFEP film (FEP-FILM)"),
+    ("Mono LCD and exposure", "resin_lcd", "6K mono LCD (LCD-6K)"),
+    ("Z axis and build plate", None, "Z-axis lead screw"),
+    ("Wash and cure", None, "Cure UV array"),
+]
+DRYER_SUB = [
+    ("Heater and fan", "dryer_heater", "Dryer heating element (DRY-HEAT)"),
+    ("Humidity sensor", None, "Humidity sensor"),
 ]
 
 
-def _page_text(sub: str, kind: str, fault: dict | None, part: str, mtype: str) -> list[str]:
+def _page(sub: str, kind: str, fault: dict | None, part: str) -> list[str]:
     s = sub.lower()
     if kind == "inspect":
-        return [f"{sub}: inspection and daily checks",
-                f"Perform these checks at the start of every shift on the {s}.",
-                f"1. Look for oil, coolant or grease on and around the {s}; any new leak must be traced before running.",
-                f"2. Listen for unusual noise during a short idle run; note any change from the last shift.",
-                f"3. Check fasteners and guards on the {s} are tight and undamaged.",
-                f"4. Record temperature and vibration readings in the shift log. Compare with the previous week.",
-                f"Spare part on hand for this assembly: {part}.",
-                "Stop the machine and call the supervisor if you see smoke, sparks, hot oil or smell burning."]
+        return [f"{sub}: daily checks",
+                f"Check the {s} at the start of each print shift.",
+                f"1. Look for filament debris, resin or loose fasteners around the {s}.",
+                "2. Run a short test print and watch the first few layers for problems.",
+                f"3. Check that covers and guards on the {s} are fitted.",
+                f"On-hand spare for this part: {part}.",
+                "Stop the printer and call the supervisor on smoke, a burning smell or a thermal alarm."]
     if kind == "trouble":
         if fault:
-            sym = fault["sym"][0]
             return [f"{sub}: troubleshooting",
-                    f"Symptom: {sym}.",
+                    f"Symptom: {fault['sym'][0]}.",
                     f"Likely cause: {fault['cause']}.",
                     f"Recommended action: {fault['fix']}.",
                     f"Required spare: {fault['part'][1]} ({fault['part'][0]}).",
                     f"Typical downtime: about {fault['dt']} minutes.",
-                    "If the symptom returns within one week, escalate to the supervisor for a full inspection.",
-                    "Replacement procedure is on the next page."]
+                    "If it returns within a week, escalate to the supervisor. Replacement is on the next page."]
         return [f"{sub}: troubleshooting",
-                f"Symptom: abnormal noise or heat from the {s}. Likely cause: wear or loose mounting.",
-                f"Symptom: alarm shown for the {s}. Likely cause: sensor or wiring fault; check connectors first.",
-                f"Symptom: reduced performance. Likely cause: contamination or low lubrication.",
-                "Do not bypass safety circuits to clear an alarm.",
+                f"Symptom: unusual noise, heat or poor prints from the {s}. Likely cause: wear or a loose part.",
+                f"Symptom: an alarm for the {s}. Likely cause: a sensor or wiring fault; check connectors.",
                 f"Replacement part: {part}. Replacement procedure is on the next page."]
-    # replace
     steps = [f"{sub}: replacement procedure",
-             "Warning: switch off the main isolator, lock out and tag out before starting. This is a synthetic demonstration manual.",
+             "Warning: switch off and unplug the printer, and let the hotend cool. Synthetic demo manual.",
              f"Part required: {part}.",
-             f"1. Isolate power and release stored pressure from the {s}.",
-             "2. Remove the guard and drain any fluid into a catch tray.",
-             f"3. Remove the worn component from the {s}; keep fasteners in order.",
-             "4. Fit the new component, torque fasteners to 24 Nm in a cross pattern.",
-             "5. Refit the guard, restore power and run a 10 minute test at low load.",
-             "6. Record the replacement in the work order and update stock."]
-    if fault and fault["part"][0] == "SEAL-CP22":
-        steps = [f"{sub}: coolant pump mechanical seal replacement",
-                 "Warning: lock out and tag out the machine. Coolant may be hot. This is a synthetic demonstration manual.",
-                 "Part required: Coolant pump seal 22mm (SEAL-CP22).",
-                 "Symptoms that lead here: coolant leaking from the pump housing or shaft; coolant level dropping; coolant reaching the spindle housing and bearings.",
-                 "1. Isolate power and close the coolant tank outlet valve.",
-                 "2. Drain the pump housing and remove the pump motor coupling guard.",
-                 "3. Remove the impeller nut and impeller, then slide out the old mechanical seal.",
-                 "4. Clean the shaft and seat; fit the new seal with a light film of clean coolant, never grease.",
-                 "5. Refit impeller, tighten the impeller nut to 18 Nm, restore the coupling guard.",
-                 "6. Refill the tank, run the pump for 10 minutes and check for leaks at full pressure.",
-                 "If coolant has reached the spindle, inspect the spindle bearings (see the spindle assembly section)."]
+             f"1. Power off and let the {s} cool to a safe temperature.",
+             "2. Remove the cover and note the wiring before disconnecting.",
+             f"3. Remove the worn part from the {s}; keep fasteners in order.",
+             "4. Fit the new part and tighten evenly; reconnect wiring.",
+             "5. Restore power and run a short test print.",
+             "6. Record the work in the ticket and update the spare-part stock."]
+    if fault and fault["part"][0] == "NOZ-04":
+        steps = ["Hotend and nozzle: nozzle replacement",
+                 "Warning: the hotend is hot. Heat to 240C to loosen, then work carefully. Synthetic demo manual.",
+                 "Part required: 0.4mm brass nozzle (NOZ-04).",
+                 "Symptoms that lead here: under-extrusion, clicking, or no filament from a clogged nozzle.",
+                 "1. Heat the hotend to 240C and retract the filament.",
+                 "2. Hold the heater block and unscrew the old nozzle.",
+                 "3. Fit the new 0.4mm nozzle and nip it tight at temperature.",
+                 "4. Do a cold pull to clear any debris in the melt zone.",
+                 "5. Reset the Z-offset and print a first-layer test.",
+                 "6. Check flow and that clicking is gone."]
     return steps
 
 
-def _simple_manual(title: str, mtype: str, subsystems: list[tuple]) -> list[list[str]]:
+def _manual(title: str, subs: list[tuple], front_extra: list[list[str]]) -> list[list[str]]:
     pages = [[title, "Maintenance Manual (SYNTHETIC DEMO DOCUMENT)",
-              "Fictional content created to demonstrate FixThings. Not for real maintenance."],
-             ["Safety", "Stop the machine immediately and inform the supervisor on sparks, smoke, hot oil or a burning smell.",
-              "Always lock out and tag out before maintenance. Never bypass interlocks."],
-             ["Specifications and lubrication chart",
-              "Lubricate moving parts every 40 operating hours with the grade stated on the machine plate.",
-              "Record readings in the shift log."]]
-    for sub, fid, part in subsystems:
+              "Fictional content to demonstrate FixThings. Not for real maintenance."],
+             ["Safety", "Stop the printer and tell the supervisor on smoke, a burning smell or a thermal alarm.",
+              "Always switch off and unplug before any work; let the hotend cool."]]
+    pages += front_extra
+    for sub, fid, part in subs:
         fault = FAULTS.get(fid) if fid else None
         for kind in ("inspect", "trouble", "replace"):
-            pages.append(_page_text(sub, kind, fault, part, mtype))
+            pages.append(_page(sub, kind, fault, part))
     return pages
 
 
@@ -403,16 +346,6 @@ def build_manuals(truth: dict) -> None:
 
     out = CORPUS / "manuals"
     out.mkdir(parents=True, exist_ok=True)
-    hyd = [("Hydraulic pump", "pump_cavitation", "Suction strainer 10 micron (FLT-SUC10)"),
-           ("Pressure relief valve", "pressure_low", "Relief valve cartridge (VLV-RLF)"),
-           ("Ram cylinder", "cylinder_drift", "Piston seal kit 50mm (SEAL-PST50)"),
-           ("Hoses and fittings", "hose_hot_oil", "Hydraulic hose 12mm 3000psi (HOS-12)"),
-           ("Reservoir and filtration", None, "Return filter element")]
-    loom = [("Warp stop and reed", "warp_break", "Reed section 120 dent (REED-120)"),
-            ("Weft insertion sensor", "weft_sensor", "Weft sensor (SNS-WEFT)"),
-            ("Rapier drive", "rapier_belt", "Rapier drive belt (BLT-RAP)"),
-            ("Brake and clutch", "brake_slip", "Loom brake pad set (BRK-PAD)"),
-            ("Let-off and take-up", None, "Take-up roller cover")]
 
     def render(fname: str, title: str, pages: list[list[str]]) -> None:
         c = canvas.Canvas(str(out / fname), pagesize=A4)
@@ -423,7 +356,6 @@ def build_manuals(truth: dict) -> None:
             c.setFont("Helvetica", 10)
             for line in lines[1:]:
                 y -= 20
-                # naive wrap
                 words, cur = line.split(), ""
                 for w in words:
                     if len(cur) + len(w) > 95:
@@ -438,25 +370,26 @@ def build_manuals(truth: dict) -> None:
             c.showPage()
         c.save()
 
-    # CNC: 3 front pages + 12*3 = 39; add 2 intro pages so the coolant pump seal lands on page 41
-    cnc_pages = _simple_manual("CNC Manual", "cnc", CNC_SUBSYSTEMS)
-    cnc_pages.insert(2, ["Daily operator checklist", "Check coolant level, lube level, air pressure and chip conveyor before the first part.",
-                         "Report any alarm in the shift log."])
-    cnc_pages.insert(3, ["Table of contents", "Sections: spindle, drives, tool changer, chip conveyor, lubrication, chuck, cabinet, safety, coolant pump."])
-    assert len(cnc_pages) == 41 and cnc_pages[40][0].startswith("Coolant pump"), len(cnc_pages)
-    render("CNC_Manual.pdf", "CNC Manual", cnc_pages)
-    render("Hydraulic_Pump_Manual.pdf", "Hydraulic Pump Manual", _simple_manual("Hydraulic Pump Manual", "hydraulic", hyd))
-    render("Textile_Loom_Manual.pdf", "Textile Loom Manual", _simple_manual("Textile Loom Manual", "loom", loom))
+    # FDM manual: 4 front pages, then Hotend/nozzle inspect/trouble/replace on pages 5/6/7.
+    fdm = _manual("FDM Printer", FDM_SUB, front_extra=[
+        ["Daily checklist", "Check the nozzle, bed level, belts and filament path before the shift.",
+         "Report any thermal alarm in the shift log."],
+        ["Contents", "Sections: hotend and nozzle, build plate, motion and belts, extruder, thermal and safety."]])
+    assert fdm[6][0] == "Hotend and nozzle: nozzle replacement", (len(fdm), fdm[6][0])
+    # Filenames without "Manual" so the ingested source name is e.g. "FDM Printer".
+    render("FDM_Printer.pdf", "FDM Printer", fdm)
+    render("Resin_Printer.pdf", "Resin Printer", _manual("Resin Printer", RESIN_SUB, front_extra=[]))
+    render("Filament_Dryer.pdf", "Filament Dryer", _manual("Filament Dryer", DRYER_SUB, front_extra=[]))
 
-    for title, pages, subs, offset in (("CNC Manual", cnc_pages, CNC_SUBSYSTEMS, 5),
-                                       ("Hydraulic Pump Manual", None, hyd, 3),
-                                       ("Textile Loom Manual", None, loom, 3)):
+    for title, subs, offset in (("FDM Printer", FDM_SUB, 4),
+                                ("Resin Printer", RESIN_SUB, 2),
+                                ("Filament Dryer", DRYER_SUB, 2)):
         for i, (_, fid, _) in enumerate(subs):
             if fid:
                 base = offset + i * 3
-                for k in (2, 3):  # troubleshooting + replacement pages (1-indexed)
+                for k in (2, 3):  # trouble + replace
                     truth[f"{title} p.{base + k}"] = [fid]
-    truth["CNC Manual p.41"] = ["coolant_pump_seal"]
+    truth["FDM Printer p.7"] = ["nozzle_clog"]
 
 
 def write_eval(truth: dict) -> None:
@@ -466,14 +399,17 @@ def write_eval(truth: dict) -> None:
         f = FAULTS[fid]
         machine = rng.choice(machines_of(f["type"]))[0]
         queries.append(dict(id=f"q{len(queries) + 1:02d}", query=f["q"][0],
-                            machine_id=machine if i % 5 else "", fault_id=fid))
-    for fid in ("spindle_bearing", "coolant_pump_seal", "pump_cavitation", "warp_break", "rapier_belt"):
+                            machine_id=machine if i % 3 else "", fault_id=fid))
+    extra = ["nozzle_clog", "bed_adhesion", "layer_shift", "extruder_jam", "hotend_thermistor",
+             "resin_fep", "resin_lcd", "dryer_heater", "nozzle_clog", "resin_fep", "layer_shift",
+             "bed_adhesion"]
+    for fid in extra[: 20 - len(queries)]:
         f = FAULTS[fid]
         queries.append(dict(id=f"q{len(queries) + 1:02d}", query=f["q"][1],
                             machine_id=rng.choice(machines_of(f["type"]))[0], fault_id=fid))
     negatives = [dict(id=f"n{i + 1}", query=q, machine_id="") for i, q in enumerate([
-        "canteen la fan sathham varudhu", "printer la paper jam aagudhu",
-        "office AC la thanni ozhugudhu", "forklift tyre puncture aagiduchu"])]
+        "canteen la fan sathham varudhu", "wifi router restart pannanum",
+        "billing software hang aagudhu", "car la tyre puncture aagiduchu"])]
     (EVAL / "queries.json").write_text(json.dumps(queries, indent=2, ensure_ascii=False), encoding="utf-8")
     (EVAL / "negatives.json").write_text(json.dumps(negatives, indent=2, ensure_ascii=False), encoding="utf-8")
     (EVAL / "ground_truth.json").write_text(json.dumps(truth, indent=2), encoding="utf-8")
@@ -486,7 +422,7 @@ def main() -> None:
     write_chats(truth)
     build_manuals(truth)
     write_eval(truth)
-    print(f"seed + corpus written under {ROOT}")
+    print(f"3D print-farm demo corpus written under {ROOT}")
 
 
 if __name__ == "__main__":

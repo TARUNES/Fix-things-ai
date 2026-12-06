@@ -11,6 +11,7 @@ from collections.abc import Awaitable, Callable
 from app.container import Container
 from app.domain.models import PendingNote, now_iso
 from app.obs import log_event
+from app.tools.lookups import list_machines, machine_status, service_history
 from app.tools.machines import resolve_machine
 from app.tools.notify import escalate_supervisor, notify_technician
 from app.tools.work_orders import (
@@ -114,16 +115,16 @@ class ToolRouter:
             await self._emit("sources", status="no_verified_fix", sources=[])
             return out
 
-        stock = []
-        seen = set()
-        for hit in result.hits:
+        # Only the parts named by the top 2 hits matter for the fix; look them up in parallel
+        # so a slow store (Firestore) doesn't add a round-trip per part to the reply.
+        part_ids: list[str] = []
+        for hit in result.hits[:2]:
             for part in hit.parts:
-                if part.lower() in seen:
-                    continue
-                seen.add(part.lower())
-                info = await self._io(stock_status, self.c.store, part.lower())
-                if info:
-                    stock.append(info)
+                if part.lower() not in part_ids:
+                    part_ids.append(part.lower())
+        infos = await asyncio.gather(
+            *(self._io(stock_status, self.c.store, pid) for pid in part_ids))
+        stock = [i for i in infos if i]
         out["spare_stock"] = stock
         out["instruction"] = ("Summarise the likely fix in 2-3 short Tanglish sentences and name "
                               "each source using its citation. State stock for the needed spare.")
@@ -135,6 +136,31 @@ class ToolRouter:
                 self.state.sources.append(s)
         self._record("retrieve_knowledge", "ok", hits=len(sources))
         await self._emit("sources", status="ok", sources=sources, stock=stock)
+        return out
+
+    async def _tool_list_machines(self, query: str = "") -> dict:
+        out = await self._io(list_machines, self.c.store, query)
+        await self._emit("machine_list", shown=out["shown"], more=out["more"])
+        return out
+
+    async def _tool_machine_status(self, machine_id: str = "") -> dict:
+        mid = machine_id or (self.state.machine or {}).get("id", "")
+        if not mid:
+            return {"error": "no_machine", "instruction": "Use resolve_machine first."}
+        out = await self._io(machine_status, self.c.store, mid)
+        if "error" not in out:
+            await self._emit("machine_status", machine_id=mid, name=out["name"], state=out["state"],
+                             open_jobs=out["open_jobs"], last_repair=out["last_repair"])
+        return out
+
+    async def _tool_service_history(self, machine_id: str = "", limit: int = 3) -> dict:
+        mid = machine_id or (self.state.machine or {}).get("id", "")
+        if not mid:
+            return {"error": "no_machine", "instruction": "Use resolve_machine first."}
+        out = await self._io(service_history, self.c.store, mid, min(max(1, int(limit)), 5))
+        if "error" not in out:
+            await self._emit("service_history", machine_id=mid, name=out["name"],
+                             events=out["events"], more=out["more"])
         return out
 
     # ------------------------------------------------------------------ gate tools

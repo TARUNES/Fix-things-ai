@@ -22,7 +22,7 @@ _NUMBER_WORDS = {
 }
 # Spoken forms of letter groups.
 _PHONETIC = [
-    (r"\bsee\s*yen\b|\b(?:c|see|si)\s*(?:n|en)\s*(?:c|see|si)\b|\bcnc\b", "cnc"),
+    (r"\bsee\s*yen\b|\b(?:c|see|si)\s*(?:n|en|and)\s*(?:c|see|si)\b|\bc\s*n\s*c\b|\bcnc\b", "cnc"),
     (r"\bhydraulic\b|\bhyd\b", "hyd"),
     (r"\bloom\b|\blum\b", "loom"),
 ]

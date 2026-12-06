@@ -1,122 +1,122 @@
 [
   {
     "id": "q01",
-    "query": "spindle la vibration aagudhu, high speed la sathham varudhu",
+    "query": "printer a1 la nozzle block aagudhu, under extrusion, clicking sound",
     "machine_id": "",
-    "fault_id": "spindle_bearing"
+    "fault_id": "nozzle_clog"
   },
   {
     "id": "q02",
-    "query": "coolant pump kitta leak aagudhu, thanni kasiyudhu",
-    "machine_id": "cnc-8",
-    "fault_id": "coolant_pump_seal"
+    "query": "first layer ottala, print detach aagudhu",
+    "machine_id": "fdm-xl-2",
+    "fault_id": "bed_adhesion"
   },
   {
     "id": "q03",
-    "query": "chip conveyor nikkudhu, chips stuck aagudhu",
-    "machine_id": "cnc-8",
-    "fault_id": "chip_conveyor"
+    "query": "layer shift aagudhu, print misalign aagudhu",
+    "machine_id": "fdm-xl-1",
+    "fault_id": "layer_shift"
   },
   {
     "id": "q04",
-    "query": "tool changer tool ah drop pannudhu",
-    "machine_id": "cnc-3",
-    "fault_id": "atc_alignment"
+    "query": "extruder click pannudhu, filament grind aagudhu",
+    "machine_id": "",
+    "fault_id": "extruder_jam"
   },
   {
     "id": "q05",
-    "query": "X axis servo motor romba soodu aagudhu, alarm varudhu",
-    "machine_id": "cnc-5",
-    "fault_id": "servo_overheat"
+    "query": "hotend temperature spike aagudhu, thermal runaway alarm",
+    "machine_id": "printer-a3",
+    "fault_id": "hotend_thermistor"
   },
   {
     "id": "q06",
-    "query": "lubrication low level alarm varudhu, axis la sathham",
-    "machine_id": "",
-    "fault_id": "lube_low"
+    "query": "resin tank la FEP cloudy aagudhu, print stick aagudhu",
+    "machine_id": "resin-2",
+    "fault_id": "resin_fep"
   },
   {
     "id": "q07",
-    "query": "chuck clamp pressure kammi aagudhu",
-    "machine_id": "cnc-1",
-    "fault_id": "chuck_pressure"
+    "query": "resin print fail aagudhu, LCD dead pixel irukku",
+    "machine_id": "",
+    "fault_id": "resin_lcd"
   },
   {
     "id": "q08",
-    "query": "hydraulic pump la whining sathham, oil la nurai varudhu",
-    "machine_id": "hyd-2",
-    "fault_id": "pump_cavitation"
+    "query": "filament dryer heat aagala, filament wet ah irukku",
+    "machine_id": "filament-dryer-2",
+    "fault_id": "dryer_heater"
   },
   {
     "id": "q09",
-    "query": "hydraulic hose la hot oil leak aagudhu",
-    "machine_id": "hyd-2",
-    "fault_id": "hose_hot_oil"
+    "query": "nozzle clog aagudhu, filament varala",
+    "machine_id": "printer-a4",
+    "fault_id": "nozzle_clog"
   },
   {
     "id": "q10",
-    "query": "press la pressure set value ku varala",
-    "machine_id": "hyd-1",
-    "fault_id": "pressure_low"
+    "query": "bed la print warp aagudhu, corner lift",
+    "machine_id": "printer-a5",
+    "fault_id": "bed_adhesion"
   },
   {
     "id": "q11",
-    "query": "cylinder thaanaa keezhe irangudhu",
-    "machine_id": "",
-    "fault_id": "cylinder_drift"
+    "query": "print shift aagudhu, belt loose pola",
+    "machine_id": "fdm-xl-2",
+    "fault_id": "layer_shift"
   },
   {
     "id": "q12",
-    "query": "loom la warp thread adikadi aruthu pogudhu",
-    "machine_id": "loom-5",
-    "fault_id": "warp_break"
+    "query": "bowden tube la jam aagudhu, extruder skip",
+    "machine_id": "printer-a4",
+    "fault_id": "extruder_jam"
   },
   {
     "id": "q13",
-    "query": "weft sensor false stop pannudhu",
-    "machine_id": "loom-5",
-    "fault_id": "weft_sensor"
+    "query": "hotend la burning smell varudhu, heater error",
+    "machine_id": "printer-a5",
+    "fault_id": "hotend_thermistor"
   },
   {
     "id": "q14",
-    "query": "rapier belt slip aagudhu, pick miss aagudhu",
-    "machine_id": "loom-5",
-    "fault_id": "rapier_belt"
+    "query": "resin print fail aagudhu, FEP film pochu",
+    "machine_id": "resin-2",
+    "fault_id": "resin_fep"
   },
   {
     "id": "q15",
-    "query": "loom brake slip aagudhu, overrun aagudhu",
-    "machine_id": "loom-2",
-    "fault_id": "brake_slip"
+    "query": "resin la exposure uneven, LCD maathanum",
+    "machine_id": "resin-1",
+    "fault_id": "resin_lcd"
   },
   {
     "id": "q16",
-    "query": "spindle romba alluthu, bearing problem pola irukku",
-    "machine_id": "cnc-8",
-    "fault_id": "spindle_bearing"
+    "query": "dryer la heat varala, humidity high",
+    "machine_id": "filament-dryer-2",
+    "fault_id": "dryer_heater"
   },
   {
     "id": "q17",
-    "query": "coolant leak aagudhu, pump seal pochu pola",
-    "machine_id": "cnc-8",
-    "fault_id": "coolant_pump_seal"
+    "query": "nozzle clog aagudhu, filament varala",
+    "machine_id": "printer-a4",
+    "fault_id": "nozzle_clog"
   },
   {
     "id": "q18",
-    "query": "pump romba sathham, oil foam aagudhu",
-    "machine_id": "hyd-2",
-    "fault_id": "pump_cavitation"
+    "query": "resin print fail aagudhu, FEP film pochu",
+    "machine_id": "resin-2",
+    "fault_id": "resin_fep"
   },
   {
     "id": "q19",
-    "query": "warp break romba, reed la problem irukku pola",
-    "machine_id": "loom-5",
-    "fault_id": "warp_break"
+    "query": "print shift aagudhu, belt loose pola",
+    "machine_id": "printer-a6",
+    "fault_id": "layer_shift"
   },
   {
     "id": "q20",
-    "query": "loom la weft pick miss, belt loose pola",
-    "machine_id": "loom-1",
-    "fault_id": "rapier_belt"
+    "query": "bed la print warp aagudhu, corner lift",
+    "machine_id": "printer-a6",
+    "fault_id": "bed_adhesion"
   }
 ]

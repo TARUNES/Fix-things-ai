@@ -1,0 +1,200 @@
+01/12/25, 08:03 - Kumar: Printer A3 la first layer ottala, print detach aagudhu
+01/12/25, 08:10 - Arjun: Bed level check pannu, PEI sheet pochu pola
+01/12/25, 08:17 - Kumar: Aamaam, corner lift aagudhu
+01/12/25, 08:24 - Arjun: Bed level pannu, Z-offset set pannu, PEI sheet maathu
+01/12/25, 08:31 - Arjun: Level pannitten, sheet maathitten. Ippo stick aagudhu
+07/12/25, 18:03 - Anita: Printer A2 la under extrusion, clicking sound varudhu
+07/12/25, 18:10 - Sanjay: Nozzle block aagi irukkum. Cold pull pannu
+07/12/25, 18:17 - Anita: Aamaam, filament seekram varala
+07/12/25, 18:24 - Sanjay: 0.4mm nozzle maathanum, manual page 7 la steps irukku
+07/12/25, 18:31 - Sanjay: Nozzle maathi cold pull pannitten. Ippo clean ah varudhu
+11/12/25, 16:03 - Kumar: Filament Dryer heat aagala, filament wet ah irukku
+11/12/25, 16:10 - Nithya: Heating element fail aagi irukkum
+11/12/25, 16:17 - Kumar: Aamaam, dryer cold ah irukku
+11/12/25, 16:24 - Nithya: Dryer heating element maathu
+11/12/25, 16:31 - Nithya: Element maathitten, heat vanthudhu
+13/12/25, 16:03 - Ravi: FDM XL 1 la hotend temperature spike aagudhu, alarm varudhu
+13/12/25, 16:10 - Nithya: Udane printer stop pannu, burning smell na risk. Supervisor ku sollu
+13/12/25, 16:17 - Ravi: Stop pannitten
+13/12/25, 16:24 - Nithya: Thermistor maathi heater reseat pannanum, authorised technician mattum
+13/12/25, 16:31 - Nithya: Thermistor maathitten, temperature stable
+18/12/25, 07:03 - Suresh: Filament Dryer 2 heat aagala, filament wet ah irukku
+18/12/25, 07:10 - Sanjay: Heating element fail aagi irukkum
+18/12/25, 07:17 - Suresh: Aamaam, dryer cold ah irukku
+18/12/25, 07:24 - Sanjay: Dryer heating element maathu
+18/12/25, 07:31 - Sanjay: Element maathitten, heat vanthudhu
+19/12/25, 15:03 - Anita: Printer A4 la under extrusion, clicking sound varudhu
+19/12/25, 15:10 - Arjun: Nozzle block aagi irukkum. Cold pull pannu
+19/12/25, 15:17 - Anita: Aamaam, filament seekram varala
+19/12/25, 15:24 - Arjun: 0.4mm nozzle maathanum, manual page 7 la steps irukku
+19/12/25, 15:31 - Arjun: Nozzle maathi cold pull pannitten. Ippo clean ah varudhu
+01/01/26, 13:03 - Suresh: Printer A6 la extruder click pannudhu, filament grind aagudhu
+01/01/26, 13:10 - Sanjay: Bowden tube pochu pola, jam aagudhu
+01/01/26, 13:17 - Suresh: Aamaam, filament skip aagudhu
+01/01/26, 13:24 - Sanjay: PTFE tube maathi jam clear pannu
+01/01/26, 13:31 - Sanjay: Tube maathitten, smooth ah feed aagudhu
+12/01/26, 12:03 - Ravi: FDM XL 1 la layer shift aagudhu, print misalign
+12/01/26, 12:10 - Zubin: Belt loose ah irukkum. Pulley grub screw paaru
+12/01/26, 12:17 - Ravi: Aamaam, belt konjam loose
+12/01/26, 12:24 - Zubin: GT2 belt tension pannu, grub screw tighten pannu
+12/01/26, 12:31 - Zubin: Tension pannitten, shift illa
+01/02/26, 20:03 - Kumar: Filament Dryer heat aagala, filament wet ah irukku
+01/02/26, 20:10 - Zubin: Heating element fail aagi irukkum
+01/02/26, 20:17 - Kumar: Aamaam, dryer cold ah irukku
+01/02/26, 20:24 - Zubin: Dryer heating element maathu
+01/02/26, 20:31 - Zubin: Element maathitten, heat vanthudhu
+11/02/26, 11:03 - Ravi: Resin Printer 2 la resin print fail, LCD la dead pixel
+11/02/26, 11:10 - Zubin: Mono LCD worn out aagi irukkum
+11/02/26, 11:17 - Ravi: Aamaam, exposure uneven
+11/02/26, 11:24 - Zubin: 6K mono LCD maathi exposure calibrate pannu
+11/02/26, 11:31 - Zubin: LCD maathitten, print sharp ah irukku
+16/02/26, 13:03 - Kumar: Resin Printer 2 la print FEP la stick aagudhu, tank cloudy
+16/02/26, 13:10 - Zubin: FEP film pochu pola. Tank la scratch irukka?
+16/02/26, 13:17 - Kumar: Aamaam, cloudy ah irukku
+16/02/26, 13:24 - Zubin: FEP film maathi vat re-tension pannu
+16/02/26, 13:31 - Zubin: Film maathitten, print release aagudhu
+19/02/26, 18:03 - Kumar: Printer A3 la first layer ottala, print detach aagudhu
+19/02/26, 18:10 - Nithya: Bed level check pannu, PEI sheet pochu pola
+19/02/26, 18:17 - Kumar: Aamaam, corner lift aagudhu
+19/02/26, 18:24 - Nithya: Bed level pannu, Z-offset set pannu, PEI sheet maathu
+19/02/26, 18:31 - Nithya: Level pannitten, sheet maathitten. Ippo stick aagudhu
+11/03/26, 09:03 - Kumar: Printer A1 la under extrusion, clicking sound varudhu
+11/03/26, 09:10 - Vikram: Nozzle block aagi irukkum. Cold pull pannu
+11/03/26, 09:17 - Kumar: Aamaam, filament seekram varala
+11/03/26, 09:24 - Vikram: 0.4mm nozzle maathanum, manual page 7 la steps irukku
+11/03/26, 09:31 - Vikram: Nozzle maathi cold pull pannitten. Ippo clean ah varudhu
+30/03/26, 17:03 - Suresh: Printer A1 la extruder click pannudhu, filament grind aagudhu
+30/03/26, 17:10 - Nithya: Bowden tube pochu pola, jam aagudhu
+30/03/26, 17:17 - Suresh: Aamaam, filament skip aagudhu
+30/03/26, 17:24 - Nithya: PTFE tube maathi jam clear pannu
+30/03/26, 17:31 - Nithya: Tube maathitten, smooth ah feed aagudhu
+19/04/26, 18:03 - Anita: Printer A3 la extruder click pannudhu, filament grind aagudhu
+19/04/26, 18:10 - Zubin: Bowden tube pochu pola, jam aagudhu
+19/04/26, 18:17 - Anita: Aamaam, filament skip aagudhu
+19/04/26, 18:24 - Zubin: PTFE tube maathi jam clear pannu
+19/04/26, 18:31 - Zubin: Tube maathitten, smooth ah feed aagudhu
+05/05/26, 16:03 - Suresh: Printer A4 la under extrusion, clicking sound varudhu
+05/05/26, 16:10 - Vikram: Nozzle block aagi irukkum. Cold pull pannu
+05/05/26, 16:17 - Suresh: Aamaam, filament seekram varala
+05/05/26, 16:24 - Vikram: 0.4mm nozzle maathanum, manual page 7 la steps irukku
+05/05/26, 16:31 - Vikram: Nozzle maathi cold pull pannitten. Ippo clean ah varudhu
+14/05/26, 15:03 - Kumar: Printer A2 la layer shift aagudhu, print misalign
+14/05/26, 15:10 - Nithya: Belt loose ah irukkum. Pulley grub screw paaru
+14/05/26, 15:17 - Kumar: Aamaam, belt konjam loose
+14/05/26, 15:24 - Nithya: GT2 belt tension pannu, grub screw tighten pannu
+14/05/26, 15:31 - Nithya: Tension pannitten, shift illa
+20/05/26, 11:03 - Ravi: Printer A1 la layer shift aagudhu, print misalign
+20/05/26, 11:10 - Sanjay: Belt loose ah irukkum. Pulley grub screw paaru
+20/05/26, 11:17 - Ravi: Aamaam, belt konjam loose
+20/05/26, 11:24 - Sanjay: GT2 belt tension pannu, grub screw tighten pannu
+20/05/26, 11:31 - Sanjay: Tension pannitten, shift illa
+23/05/26, 19:03 - Suresh: Resin Printer 2 la print FEP la stick aagudhu, tank cloudy
+23/05/26, 19:10 - Nithya: FEP film pochu pola. Tank la scratch irukka?
+23/05/26, 19:17 - Suresh: Aamaam, cloudy ah irukku
+23/05/26, 19:24 - Nithya: FEP film maathi vat re-tension pannu
+23/05/26, 19:31 - Nithya: Film maathitten, print release aagudhu
+26/05/26, 14:03 - Kumar: Resin Printer 1 la resin print fail, LCD la dead pixel
+26/05/26, 14:10 - Nithya: Mono LCD worn out aagi irukkum
+26/05/26, 14:17 - Kumar: Aamaam, exposure uneven
+26/05/26, 14:24 - Nithya: 6K mono LCD maathi exposure calibrate pannu
+26/05/26, 14:31 - Nithya: LCD maathitten, print sharp ah irukku
+28/05/26, 10:03 - Anita: Printer A2 la first layer ottala, print detach aagudhu
+28/05/26, 10:10 - Zubin: Bed level check pannu, PEI sheet pochu pola
+28/05/26, 10:17 - Anita: Aamaam, corner lift aagudhu
+28/05/26, 10:24 - Zubin: Bed level pannu, Z-offset set pannu, PEI sheet maathu
+28/05/26, 10:31 - Zubin: Level pannitten, sheet maathitten. Ippo stick aagudhu
+30/05/26, 19:03 - Anita: Resin Printer 2 la print FEP la stick aagudhu, tank cloudy
+30/05/26, 19:10 - Farah: FEP film pochu pola. Tank la scratch irukka?
+30/05/26, 19:17 - Anita: Aamaam, cloudy ah irukku
+30/05/26, 19:24 - Farah: FEP film maathi vat re-tension pannu
+30/05/26, 19:31 - Farah: Film maathitten, print release aagudhu
+08/06/26, 08:03 - Suresh: Resin Printer 1 la resin print fail, LCD la dead pixel
+08/06/26, 08:10 - Zubin: Mono LCD worn out aagi irukkum
+08/06/26, 08:17 - Suresh: Aamaam, exposure uneven
+08/06/26, 08:24 - Zubin: 6K mono LCD maathi exposure calibrate pannu
+08/06/26, 08:31 - Zubin: LCD maathitten, print sharp ah irukku
+06/07/26, 17:03 - Kumar: Printer A6 la first layer ottala, print detach aagudhu
+06/07/26, 17:10 - Vikram: Bed level check pannu, PEI sheet pochu pola
+06/07/26, 17:17 - Kumar: Aamaam, corner lift aagudhu
+06/07/26, 17:24 - Vikram: Bed level pannu, Z-offset set pannu, PEI sheet maathu
+06/07/26, 17:31 - Vikram: Level pannitten, sheet maathitten. Ippo stick aagudhu
+06/07/26, 20:03 - Kumar: Printer A2 la layer shift aagudhu, print misalign
+06/07/26, 20:10 - Arjun: Belt loose ah irukkum. Pulley grub screw paaru
+06/07/26, 20:17 - Kumar: Aamaam, belt konjam loose
+06/07/26, 20:24 - Arjun: GT2 belt tension pannu, grub screw tighten pannu
+06/07/26, 20:31 - Arjun: Tension pannitten, shift illa
+07/07/26, 11:03 - Suresh: FDM XL 1 la first layer ottala, print detach aagudhu
+07/07/26, 11:10 - Zubin: Bed level check pannu, PEI sheet pochu pola
+07/07/26, 11:17 - Suresh: Aamaam, corner lift aagudhu
+07/07/26, 11:24 - Zubin: Bed level pannu, Z-offset set pannu, PEI sheet maathu
+07/07/26, 11:31 - Zubin: Level pannitten, sheet maathitten. Ippo stick aagudhu
+12/07/26, 10:03 - Suresh: Printer A4 la under extrusion, clicking sound varudhu
+12/07/26, 10:10 - Farah: Nozzle block aagi irukkum. Cold pull pannu
+12/07/26, 10:17 - Suresh: Aamaam, filament seekram varala
+12/07/26, 10:24 - Farah: 0.4mm nozzle maathanum, manual page 7 la steps irukku
+12/07/26, 10:31 - Farah: Nozzle maathi cold pull pannitten. Ippo clean ah varudhu
+15/07/26, 07:03 - Suresh: Resin Printer 1 la resin print fail, LCD la dead pixel
+15/07/26, 07:10 - Arjun: Mono LCD worn out aagi irukkum
+15/07/26, 07:17 - Suresh: Aamaam, exposure uneven
+15/07/26, 07:24 - Arjun: 6K mono LCD maathi exposure calibrate pannu
+15/07/26, 07:31 - Arjun: LCD maathitten, print sharp ah irukku
+27/07/26, 16:03 - Suresh: Printer A3 la extruder click pannudhu, filament grind aagudhu
+27/07/26, 16:10 - Nithya: Bowden tube pochu pola, jam aagudhu
+27/07/26, 16:17 - Suresh: Aamaam, filament skip aagudhu
+27/07/26, 16:24 - Nithya: PTFE tube maathi jam clear pannu
+27/07/26, 16:31 - Nithya: Tube maathitten, smooth ah feed aagudhu
+01/08/26, 13:03 - Ravi: Resin Printer 2 la resin print fail, LCD la dead pixel
+01/08/26, 13:10 - Nithya: Mono LCD worn out aagi irukkum
+01/08/26, 13:17 - Ravi: Aamaam, exposure uneven
+01/08/26, 13:24 - Nithya: 6K mono LCD maathi exposure calibrate pannu
+01/08/26, 13:31 - Nithya: LCD maathitten, print sharp ah irukku
+15/08/26, 18:03 - Suresh: Printer A4 la hotend temperature spike aagudhu, alarm varudhu
+15/08/26, 18:10 - Zubin: Udane printer stop pannu, burning smell na risk. Supervisor ku sollu
+15/08/26, 18:17 - Suresh: Stop pannitten
+15/08/26, 18:24 - Zubin: Thermistor maathi heater reseat pannanum, authorised technician mattum
+15/08/26, 18:31 - Zubin: Thermistor maathitten, temperature stable
+27/08/26, 13:03 - Anita: Printer A3 la hotend temperature spike aagudhu, alarm varudhu
+27/08/26, 13:10 - Nithya: Udane printer stop pannu, burning smell na risk. Supervisor ku sollu
+27/08/26, 13:17 - Anita: Stop pannitten
+27/08/26, 13:24 - Nithya: Thermistor maathi heater reseat pannanum, authorised technician mattum
+27/08/26, 13:31 - Nithya: Thermistor maathitten, temperature stable
+04/09/26, 17:03 - Suresh: Printer A5 la hotend temperature spike aagudhu, alarm varudhu
+04/09/26, 17:10 - Meera: Udane printer stop pannu, burning smell na risk. Supervisor ku sollu
+04/09/26, 17:17 - Suresh: Stop pannitten
+04/09/26, 17:24 - Meera: Thermistor maathi heater reseat pannanum, authorised technician mattum
+04/09/26, 17:31 - Meera: Thermistor maathitten, temperature stable
+20/09/26, 20:03 - Ravi: Printer A6 la extruder click pannudhu, filament grind aagudhu
+20/09/26, 20:10 - Farah: Bowden tube pochu pola, jam aagudhu
+20/09/26, 20:17 - Ravi: Aamaam, filament skip aagudhu
+20/09/26, 20:24 - Farah: PTFE tube maathi jam clear pannu
+20/09/26, 20:31 - Farah: Tube maathitten, smooth ah feed aagudhu
+29/09/26, 13:03 - Ravi: Filament Dryer heat aagala, filament wet ah irukku
+29/09/26, 13:10 - Farah: Heating element fail aagi irukkum
+29/09/26, 13:17 - Ravi: Aamaam, dryer cold ah irukku
+29/09/26, 13:24 - Farah: Dryer heating element maathu
+29/09/26, 13:31 - Farah: Element maathitten, heat vanthudhu
+04/11/26, 19:03 - Suresh: Printer A3 la hotend temperature spike aagudhu, alarm varudhu
+04/11/26, 19:10 - Meera: Udane printer stop pannu, burning smell na risk. Supervisor ku sollu
+04/11/26, 19:17 - Suresh: Stop pannitten
+04/11/26, 19:24 - Meera: Thermistor maathi heater reseat pannanum, authorised technician mattum
+04/11/26, 19:31 - Meera: Thermistor maathitten, temperature stable
+11/11/26, 15:03 - Anita: Resin Printer 2 la print FEP la stick aagudhu, tank cloudy
+11/11/26, 15:10 - Arjun: FEP film pochu pola. Tank la scratch irukka?
+11/11/26, 15:17 - Anita: Aamaam, cloudy ah irukku
+11/11/26, 15:24 - Arjun: FEP film maathi vat re-tension pannu
+11/11/26, 15:31 - Arjun: Film maathitten, print release aagudhu
+13/11/26, 08:03 - Suresh: Resin Printer 2 la print FEP la stick aagudhu, tank cloudy
+13/11/26, 08:10 - Farah: FEP film pochu pola. Tank la scratch irukka?
+13/11/26, 08:17 - Suresh: Aamaam, cloudy ah irukku
+13/11/26, 08:24 - Farah: FEP film maathi vat re-tension pannu
+13/11/26, 08:31 - Farah: Film maathitten, print release aagudhu
+13/11/26, 19:03 - Anita: Filament Dryer heat aagala, filament wet ah irukku
+13/11/26, 19:10 - Meera: Heating element fail aagi irukkum
+13/11/26, 19:17 - Anita: Aamaam, dryer cold ah irukku
+13/11/26, 19:24 - Meera: Dryer heating element maathu
+13/11/26, 19:31 - Meera: Element maathitten, heat vanthudhu
+24/11/26, 15:03 - Anita: Printer A1 la layer shift aagudhu, print misalign
+24/11/26, 15:10 - Zubin: Belt loose ah irukkum. Pulley grub screw paaru
+24/11/26, 15:17 - Anita: Aamaam, belt konjam loose
+24/11/26, 15:24 - Zubin: GT2 belt tension pannu, grub screw tighten pannu
+24/11/26, 15:31 - Zubin: Tension pannitten, shift illa

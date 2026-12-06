@@ -48,6 +48,22 @@ def rms(pcm: bytes) -> float:
     return (sum(s * s for s in picked) / len(picked)) ** 0.5
 
 
+def describe_live_error(exc: Exception) -> str:
+    """A readable reason for a failed Live connection (HTTP status and server message)."""
+    parts = [type(exc).__name__]
+    response = getattr(exc, "response", None)  # websockets InvalidStatus carries the response
+    status = getattr(response, "status_code", None)
+    if status:
+        parts.append(f"HTTP {status}")
+        body = getattr(response, "body", b"") or b""
+        if body:
+            parts.append(body.decode("utf-8", "replace")[:300])
+    message = str(exc)
+    if message and message not in " ".join(parts):
+        parts.append(message[:300])
+    return ": ".join(parts)
+
+
 def is_garbled(text: str) -> bool:
     text = text.strip()
     return bool(text) and sum(ch.isalpha() for ch in text) < 2
@@ -79,6 +95,9 @@ class CallController:
         self._last_voice = 0.0
         self._last_input_text = 0.0
         self._pending_response = False
+        self._last_live_error = ""
+        self._chat_enabled = runtime["chat_enabled"]
+        self._greeting = runtime["greeting"]
         self._cap = runtime["max_session_seconds"]
         self._limit = runtime["unintelligible_limit"]
 
@@ -146,7 +165,8 @@ class CallController:
         while not self._closing:
             try:
                 handle = self.state.resumption_handle or None
-                async with self.c.live.connect(instruction, TOOL_SPECS, handle) as live:
+                async with self.c.live.connect(instruction, TOOL_SPECS, handle,
+                                               self.c.live_options()) as live:
                     self._live = live
                     self._ready.set()
                     await self._set_state("listening")
@@ -157,7 +177,8 @@ class CallController:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                log.warning("live session error: %s", type(exc).__name__)
+                self._last_live_error = describe_live_error(exc)
+                log.warning("live session error: %s", self._last_live_error)
             finally:
                 self._ready.clear()
                 self._live = None
@@ -166,7 +187,8 @@ class CallController:
             failures += 1
             if failures > MAX_RECONNECTS:
                 await self._emit("error", code="live_unavailable",
-                                 message="Voice service is unavailable. Please call the supervisor.")
+                                 message="The AI service is unavailable. Please call the supervisor.",
+                                 detail=self._last_live_error)
                 await self.end("live_unavailable")
                 return
             with contextlib.suppress(Exception):
@@ -177,6 +199,9 @@ class CallController:
         if self.resumed or resumed_handle:
             msg = ("[SYSTEM] The connection dropped and is restored. Say briefly that you are back "
                    "and continue where you left off. Do not repeat everything.")
+        elif self._greeting:
+            msg = (f"[SYSTEM] The operator just connected. Greet them by saying: "
+                   f"\"{self._greeting}\"")
         else:
             msg = ("[SYSTEM] The operator just connected. Greet them in one short Tanglish "
                    "sentence and ask which machine has a problem.")
@@ -291,7 +316,7 @@ class CallController:
                 "to change, call draft_work_order with the corrections and read it back again.")
         elif kind == "hazard_ack":
             log_event("hazard_ack", session_id=self.sid)
-        elif kind == "text" and self.c.settings.allow_text_input:
+        elif kind == "text" and self._chat_enabled:
             text = str(msg.get("text", ""))[:500]
             if text.strip():
                 self._last_input_text = time.monotonic()

@@ -134,8 +134,10 @@ class FakeLiveBackend:
 
     @asynccontextmanager
     async def connect(self, system_instruction: str, tools: list[dict],
-                      resumption_handle: str | None = None):
+                      resumption_handle: str | None = None, options: dict | None = None):
         session = FakeLiveSession(self.script, resumption_handle)
+        session.options = options or {}
+        session.system_instruction = system_instruction
         self.sessions.append(session)
         session.start()
         try:
@@ -145,8 +147,15 @@ class FakeLiveBackend:
 
 
 # --------------------------------------------------------------------------- demo agent
-_MACHINE_RE = re.compile(r"(cnc|loom|hydraulic press|hyd(?:raulic)?)\s*-?\s*(\d+)", re.I)
-_YES_RE = re.compile(r"\b(yes|yeah|ok|okay|aamaam|aama|seri|sari|correct|confirm)\b", re.I)
+# Café/kitchen machines, with an optional number (espresso 1/2). Also keeps the old factory
+# words so either demo data set works. Matched text is passed to resolve_machine.
+_NUM = (r"\d+|one|two|three|onnu|rendu|moonu")
+_MACHINE_RE = re.compile(
+    r"(printer\s*a|printer|fdm|resin printer|resin|sla printer|filament dryer|dryer|"
+    r"espresso machine|espresso|oven|chiller|cnc)"
+    rf"(?:\s*-?\s*(?:number\s*)?(?:{_NUM}|a{_NUM}))?", re.I)
+_YES_RE = re.compile(r"\b(yes|yeah|yep|ok|okay|aamaam|aamam|aamaa|amam|aama|ama|seri|sari|"
+                     r"correct|confirm|go ahead)\b", re.I)
 _PRIORITY_RE = re.compile(r"\b(low|medium|high|critical)\b", re.I)
 
 
@@ -154,7 +163,8 @@ async def demo_agent(ctx: ScriptContext) -> None:
     """A rule-based stand-in that follows the same protocol as the real model.
 
     It exists so the product can be tried (and tested) without Google credentials. It is not
-    a language model: it only understands simple typed phrases such as 'CNC 3 spindle vibration'.
+    a language model: it only understands simple typed phrases such as
+    'Espresso machine 1 steam varala'.
     """
     await ctx.user()  # the system greeting request
     await ctx.say("Vanakkam! Entha machine la problem? Machine peyar sollunga.")
@@ -197,6 +207,28 @@ async def demo_agent(ctx: ScriptContext) -> None:
             await ctx.say("Nandri. Supervisor review pannuvaar." if "error" not in r
                           else "Antha work order kidaikkala.")
             continue
+        if any(w in low for w in ("list machine", "what machine", "machines irukku", "enna machine")):
+            r = await ctx.tool("list_machines")
+            names = ", ".join(x["name"] for x in r["shown"])
+            tail = f" innum {r['more']} machine irukku." if r["more"] else ""
+            await ctx.say(f"{names}.{tail}")
+            continue
+        mm = _MACHINE_RE.search(text)
+        if mm and any(w in low for w in ("status", "down", "who", "yaaru", "fixing", "repair pannu")):
+            res = await ctx.tool("resolve_machine", spoken_name=mm.group(0))
+            if res.get("status") == "ok":
+                st = await ctx.tool("machine_status", machine_id=res["machine_id"])
+                jobs = st.get("open_jobs", [])
+                who = f" {jobs[0]['assignee']} paakuraaru." if jobs else ""
+                await ctx.say(f"{st['name']} {st['state']}.{who}")
+                continue
+        if mm and any(w in low for w in ("history", "service", "munnadi", "before")):
+            res = await ctx.tool("resolve_machine", spoken_name=mm.group(0))
+            if res.get("status") == "ok":
+                h = await ctx.tool("service_history", machine_id=res["machine_id"])
+                lines = "; ".join(f"{e['date']} {e['what'][:30]}" for e in h["events"])
+                await ctx.say(f"{h['name']}: {lines or 'history illa'}.")
+                continue
         if draft and (m := _PRIORITY_RE.search(low)):  # correction: restart the read-back
             draft = await _draft(ctx, machine_id, m.group(1).lower(), draft["desc"], draft["part"])
             await ctx.say(f"Seri. {draft['readback']}. Sariya?")

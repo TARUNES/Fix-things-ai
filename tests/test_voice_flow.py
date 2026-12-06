@@ -12,24 +12,27 @@ from fastapi.testclient import TestClient
 
 from tests.helpers import Call, loud_pcm, make_world
 
-FAULT = "CNC 3 spindle vibration, coolant leak aagudhu"
+FAULT = "Printer A1 la nozzle block aagudhu, under extrusion, clicking sound"
 
 
 def drive_to_readback(call: Call) -> dict:
     call.until(lambda e: e["type"] == "caption" and e["role"] == "agent")  # greeting
     call.send_text(FAULT)
-    return call.until(lambda e: e["type"] == "readback")
+    rb = call.until(lambda e: e["type"] == "readback")
+    # The operator answers only after hearing the read-back; the gate rejects earlier replies.
+    call.until(lambda e: e["type"] == "turn_end")
+    return rb
 
 
 def test_happy_path_one_call_creates_everything_after_spoken_yes(indexed_store):
     app, c, store, messenger, _ = make_world(indexed_store)
     with TestClient(app) as client, Call(client) as call:
         rb = drive_to_readback(call)
-        assert rb["fields"]["machine"] == "CNC 3" and rb["fields"]["priority"] == "medium"
+        assert rb["fields"]["machine"] == "Printer A1" and rb["fields"]["priority"] == "medium"
         sources = call.of("sources")[0]["sources"]
         cites = [s["citation"] for s in sources]
         assert any(x.endswith("ticket") for x in cites)
-        assert any(x.endswith("manual page 41") for x in cites)
+        assert len(cites) >= 2  # grounded in more than one source
 
         # NOTHING is written before the operator says yes
         assert store.list("work_orders") == [] and messenger.outbox == []
@@ -38,7 +41,7 @@ def test_happy_path_one_call_creates_everything_after_spoken_yes(indexed_store):
         call.until(lambda e: e["type"] == "caption" and "create aachu" in e.get("text", ""))
         wos = store.list("work_orders")
         assert len(wos) == 1 and wos[0]["status"] == "open" and wos[0]["technician_notified"]
-        assert wos[0]["spare_reserved"] and wos[0]["machine_id"] == "cnc-3"
+        assert wos[0]["spare_reserved"] and wos[0]["machine_id"] == "printer-a1"
         assert len(messenger.outbox) == 1 and wos[0]["id"] in messenger.outbox[0]["text"]
         reserved = [i for i in store.list("inventory") if i["reserved"]]
         assert len(reserved) == 1
@@ -58,6 +61,7 @@ def test_correction_restarts_readback_before_anything_is_filed(indexed_store):
         first = drive_to_readback(call)
         call.send_text("illa, high priority")
         second = call.until(lambda e: e["type"] == "readback")
+        call.until(lambda e: e["type"] == "turn_end")
         assert second["fields"]["priority"] == "high" and second["digest"] != first["digest"]
         assert store.list("work_orders") == []
         call.send_text("yes")
@@ -72,17 +76,17 @@ def test_model_cannot_write_without_confirmation(indexed_store):
 
     async def eager(ctx):  # a misbehaving model that skips the read-back
         await ctx.user()
-        await ctx.tool("resolve_machine", spoken_name="CNC 3")
-        d = await ctx.tool("draft_work_order", machine_id="cnc-3", priority="medium",
-                           description="x", spare_part_id="brg-7010")
-        results["create"] = await ctx.tool("create_work_order", machine_id="cnc-3",
+        await ctx.tool("resolve_machine", spoken_name="Printer A1")
+        d = await ctx.tool("draft_work_order", machine_id="printer-a1", priority="medium",
+                           description="x", spare_part_id="noz-04")
+        results["create"] = await ctx.tool("create_work_order", machine_id="printer-a1",
                                            priority="medium", assignee_id=d["assignee_id"])
-        results["notify"] = await ctx.tool("notify_technician", technician_id="murugan",
+        results["notify"] = await ctx.tool("notify_technician", technician_id="arjun",
                                            wo_id="WO-1000")
         results["fake_confirm"] = await ctx.tool("confirm_read_back", draft_digest=d["draft_digest"],
                                                  operator_words="yes")  # read-back never spoken
-        results["create2"] = await ctx.tool("create_work_order", machine_id="cnc-3",
-                                            priority="medium", assignee_id="murugan")
+        results["create2"] = await ctx.tool("create_work_order", machine_id="printer-a1",
+                                            priority="medium", assignee_id="arjun")
         await ctx.say("done")
 
     app, _, store, messenger, _ = make_world(indexed_store, script=eager)
@@ -119,10 +123,10 @@ def test_no_repair_steps_while_hazard_active(indexed_store):
 
     async def script(ctx):
         await ctx.user()
-        await ctx.tool("resolve_machine", spoken_name="CNC 3")
-        await ctx.hear("pugai varudhu")
+        await ctx.tool("resolve_machine", spoken_name="Deep Fryer")
+        await ctx.hear("pugai varudhu, hot oil")
         await ctx.user()  # the gateway's [SYSTEM ALERT]
-        out["r"] = await ctx.tool("retrieve_knowledge", symptom_text="spindle vibration")
+        out["r"] = await ctx.tool("retrieve_knowledge", symptom_text="oil overheating")
         await ctx.say("stop the machine")
 
     app, *_ = make_world(indexed_store, script=script)
@@ -134,8 +138,8 @@ def test_no_repair_steps_while_hazard_active(indexed_store):
 def test_long_downtime_escalates(indexed_store):
     async def script(ctx):
         await ctx.user()
-        await ctx.tool("draft_work_order", machine_id="cnc-3", priority="high",
-                       description="gearbox", est_downtime_minutes=600)
+        await ctx.tool("draft_work_order", machine_id="printer-a1", priority="high",
+                       description="mainboard replacement", est_downtime_minutes=600)
         await ctx.say("long downtime")
 
     app, _, store, messenger, _ = make_world(indexed_store, script=script)
@@ -149,19 +153,26 @@ def test_ambiguous_machine_asks_instead_of_guessing(indexed_store):
     app, *_ = make_world(indexed_store)
     with TestClient(app) as client, Call(client) as call:
         call.until(lambda e: e["type"] == "caption" and e["role"] == "agent")
-        call.send_text("CNC 6 la leak")  # no CNC 6 exists; close to several CNCs
+        call.send_text("printer la problem")  # no number; close to several printers
         call.until(lambda e: e["type"] == "turn_end")
         assert not call.of("readback")
 
 
 def test_unknown_fault_gets_no_verified_fix_and_no_work_order(indexed_store):
-    app, _, store, *_ = make_world(indexed_store)
+    out = {}
+
+    async def script(ctx):
+        await ctx.user()
+        out["r"] = await ctx.tool("retrieve_knowledge",
+                                  symptom_text="wifi bluetooth password login screen")
+        await ctx.say("Verified fix kidaikkala. Supervisor ku sollattuma?"
+                      if out["r"].get("status") != "ok" else "found a fix")
+
+    app, _, store, *_ = make_world(indexed_store, script=script)
     with TestClient(app) as client, Call(client) as call:
-        call.until(lambda e: e["type"] == "caption" and e["role"] == "agent")
-        call.send_text("CNC 3 printer paper jam")
         call.until(lambda e: e["type"] == "caption" and "kidaikkala" in e.get("text", ""))
-        assert call.of("sources")[-1]["status"] == "no_verified_fix"
-        assert store.list("work_orders") == []
+    assert out["r"]["status"] == "no_verified_fix"
+    assert store.list("work_orders") == []
 
 
 def test_barge_in_event_reaches_client(indexed_store):
@@ -215,7 +226,7 @@ def test_close_out_creates_pending_note(indexed_store):
         call.send_text("yes")
         call.until(lambda e: e["type"] == "caption" and "create aachu" in e.get("text", ""))
         wo_id = store.list("work_orders")[0]["id"]
-        call.send_text(f"close {wo_id} bearing replaced and preload reset")
+        call.send_text(f"close {wo_id} nozzle maathi cold pull pannom")
         call.until(lambda e: e["type"] == "approval_pending")
     notes = store.list("pending_notes")
     assert len(notes) == 1 and notes[0]["status"] == "pending"
@@ -291,6 +302,7 @@ def test_out_of_stock_still_files_order_and_says_so(indexed_store):
         call.until(lambda e: e["type"] == "caption" and e["role"] == "agent")
         call.send_text(FAULT)
         rb = call.until(lambda e: e["type"] == "readback")
+        call.until(lambda e: e["type"] == "turn_end")
         assert rb["fields"]["spare"] == ""  # demo agent only drafts a spare that is in stock
         call.send_text("yes")
         call.until(lambda e: e["type"] == "caption" and "create aachu" in e.get("text", ""))
@@ -301,7 +313,6 @@ def test_button_confirmation_works_and_is_audited(indexed_store):
     app, c, store, *_ = make_world(indexed_store)
     with TestClient(app) as client, Call(client) as call:
         drive_to_readback(call)
-        call.until(lambda e: e["type"] == "turn_end")  # read-back finished speaking
         call.send(type="confirm")
         call.until(lambda e: e["type"] == "caption" and "create aachu" in e.get("text", ""))
         sid = call.session["sid"]

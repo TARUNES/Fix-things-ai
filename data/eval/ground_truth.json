@@ -1,387 +1,382 @@
 {
   "TKT-0312": [
-    "spindle_bearing",
-    "coolant_pump_seal"
+    "nozzle_clog"
   ],
   "TKT-1001": [
-    "spindle_bearing"
+    "nozzle_clog"
   ],
   "TKT-1002": [
-    "coolant_pump_seal"
+    "bed_adhesion"
   ],
   "TKT-1003": [
-    "chip_conveyor"
+    "layer_shift"
   ],
   "TKT-1004": [
-    "atc_alignment"
+    "extruder_jam"
   ],
   "TKT-1005": [
-    "servo_overheat"
+    "hotend_thermistor"
   ],
   "TKT-1006": [
-    "lube_low"
+    "resin_fep"
   ],
   "TKT-1007": [
-    "chuck_pressure"
+    "resin_lcd"
   ],
   "TKT-1008": [
-    "pump_cavitation"
+    "dryer_heater"
   ],
   "TKT-1009": [
-    "hose_hot_oil"
+    "nozzle_clog"
   ],
   "TKT-1010": [
-    "pressure_low"
+    "bed_adhesion"
   ],
   "TKT-1011": [
-    "cylinder_drift"
+    "layer_shift"
   ],
   "TKT-1012": [
-    "warp_break"
+    "extruder_jam"
   ],
   "TKT-1013": [
-    "weft_sensor"
+    "hotend_thermistor"
   ],
   "TKT-1014": [
-    "rapier_belt"
+    "resin_fep"
   ],
   "TKT-1015": [
-    "brake_slip"
+    "resin_lcd"
   ],
   "TKT-1016": [
-    "spindle_bearing"
+    "dryer_heater"
   ],
   "TKT-1017": [
-    "coolant_pump_seal"
+    "nozzle_clog"
   ],
   "TKT-1018": [
-    "chip_conveyor"
+    "bed_adhesion"
   ],
   "TKT-1019": [
-    "atc_alignment"
+    "layer_shift"
   ],
   "TKT-1020": [
-    "servo_overheat"
+    "extruder_jam"
   ],
   "TKT-1021": [
-    "lube_low"
+    "hotend_thermistor"
   ],
   "TKT-1022": [
-    "chuck_pressure"
+    "resin_fep"
   ],
   "TKT-1023": [
-    "pump_cavitation"
+    "resin_lcd"
   ],
   "TKT-1024": [
-    "hose_hot_oil"
+    "dryer_heater"
   ],
   "TKT-1025": [
-    "pressure_low"
+    "nozzle_clog"
   ],
   "TKT-1026": [
-    "cylinder_drift"
+    "bed_adhesion"
   ],
   "TKT-1027": [
-    "warp_break"
+    "layer_shift"
   ],
   "TKT-1028": [
-    "weft_sensor"
+    "extruder_jam"
   ],
   "TKT-1029": [
-    "rapier_belt"
+    "hotend_thermistor"
   ],
   "TKT-1030": [
-    "brake_slip"
+    "resin_fep"
   ],
   "TKT-1031": [
-    "spindle_bearing"
+    "resin_lcd"
   ],
   "TKT-1032": [
-    "coolant_pump_seal"
+    "dryer_heater"
   ],
   "TKT-1033": [
-    "chip_conveyor"
+    "nozzle_clog"
   ],
   "TKT-1034": [
-    "atc_alignment"
+    "bed_adhesion"
   ],
   "TKT-1035": [
-    "servo_overheat"
+    "layer_shift"
   ],
   "TKT-1036": [
-    "lube_low"
+    "extruder_jam"
   ],
   "TKT-1037": [
-    "chuck_pressure"
+    "hotend_thermistor"
   ],
   "TKT-1038": [
-    "pump_cavitation"
+    "resin_fep"
   ],
   "TKT-1039": [
-    "hose_hot_oil"
+    "resin_lcd"
   ],
   "TKT-1040": [
-    "pressure_low"
+    "dryer_heater"
   ],
   "TKT-1041": [
-    "cylinder_drift"
+    "nozzle_clog"
   ],
   "TKT-1042": [
-    "warp_break"
+    "bed_adhesion"
   ],
   "TKT-1043": [
-    "weft_sensor"
+    "layer_shift"
   ],
   "TKT-1044": [
-    "rapier_belt"
+    "extruder_jam"
   ],
   "TKT-1045": [
-    "brake_slip"
+    "hotend_thermistor"
   ],
   "TKT-1046": [
-    "spindle_bearing"
+    "resin_fep"
   ],
   "TKT-1047": [
-    "coolant_pump_seal"
+    "resin_lcd"
   ],
   "TKT-1048": [
-    "chip_conveyor"
+    "dryer_heater"
   ],
   "TKT-1049": [
-    "atc_alignment"
+    "nozzle_clog"
   ],
   "TKT-1050": [
-    "servo_overheat"
+    "bed_adhesion"
   ],
   "TKT-1051": [
-    "lube_low"
+    "layer_shift"
   ],
   "TKT-1052": [
-    "chuck_pressure"
+    "extruder_jam"
   ],
   "TKT-1053": [
-    "pump_cavitation"
+    "hotend_thermistor"
   ],
   "TKT-1054": [
-    "hose_hot_oil"
+    "resin_fep"
   ],
   "TKT-1055": [
-    "pressure_low"
+    "resin_lcd"
   ],
   "TKT-1056": [
-    "cylinder_drift"
+    "dryer_heater"
   ],
   "TKT-1057": [
-    "warp_break"
+    "nozzle_clog"
   ],
   "TKT-1058": [
-    "weft_sensor"
+    "bed_adhesion"
   ],
   "TKT-1059": [
-    "rapier_belt"
+    "layer_shift"
   ],
-  "Plant Repairs Chat 2025-08-27": [
-    "servo_overheat",
-    "coolant_pump_seal"
+  "TKT-1060": [
+    "extruder_jam"
   ],
-  "Plant Repairs Chat 2025-08-31": [
-    "lube_low"
+  "TKT-1061": [
+    "hotend_thermistor"
   ],
-  "Plant Repairs Chat 2025-09-01": [
-    "chuck_pressure"
+  "TKT-1062": [
+    "resin_fep"
   ],
-  "Plant Repairs Chat 2025-09-25": [
-    "pressure_low"
+  "TKT-1063": [
+    "resin_lcd"
   ],
-  "Plant Repairs Chat 2025-11-10": [
-    "chip_conveyor"
+  "TKT-1064": [
+    "dryer_heater"
   ],
-  "Plant Repairs Chat 2025-11-23": [
-    "lube_low"
+  "TKT-1065": [
+    "nozzle_clog"
   ],
-  "Plant Repairs Chat 2025-12-15": [
-    "chip_conveyor"
+  "TKT-1066": [
+    "bed_adhesion"
   ],
-  "Plant Repairs Chat 2025-12-17": [
-    "weft_sensor"
+  "TKT-1067": [
+    "layer_shift"
   ],
-  "Plant Repairs Chat 2025-12-18": [
-    "pressure_low"
+  "TKT-1068": [
+    "extruder_jam"
   ],
-  "Plant Repairs Chat 2025-12-19": [
-    "weft_sensor"
+  "TKT-1069": [
+    "hotend_thermistor"
   ],
-  "Plant Repairs Chat 2026-01-11": [
-    "coolant_pump_seal"
+  "TKT-1070": [
+    "resin_fep"
   ],
-  "Plant Repairs Chat 2026-01-12": [
-    "chuck_pressure"
+  "TKT-1071": [
+    "resin_lcd"
   ],
-  "Plant Repairs Chat 2026-01-16": [
-    "cylinder_drift"
+  "Print Farm Repairs Chat 2025-12-01": [
+    "bed_adhesion"
   ],
-  "Plant Repairs Chat 2026-01-20": [
-    "servo_overheat"
+  "Print Farm Repairs Chat 2025-12-07": [
+    "nozzle_clog"
   ],
-  "Plant Repairs Chat 2026-02-02": [
-    "lube_low"
+  "Print Farm Repairs Chat 2025-12-11": [
+    "dryer_heater"
   ],
-  "Plant Repairs Chat 2026-02-28": [
-    "warp_break"
+  "Print Farm Repairs Chat 2025-12-13": [
+    "hotend_thermistor"
   ],
-  "Plant Repairs Chat 2026-03-11": [
-    "coolant_pump_seal",
-    "atc_alignment"
+  "Print Farm Repairs Chat 2025-12-18": [
+    "dryer_heater"
   ],
-  "Plant Repairs Chat 2026-03-12": [
-    "pump_cavitation"
+  "Print Farm Repairs Chat 2025-12-19": [
+    "nozzle_clog"
   ],
-  "Plant Repairs Chat 2026-04-25": [
-    "pump_cavitation"
+  "Print Farm Repairs Chat 2026-01-01": [
+    "extruder_jam"
   ],
-  "Plant Repairs Chat 2026-05-03": [
-    "atc_alignment"
+  "Print Farm Repairs Chat 2026-01-12": [
+    "layer_shift"
   ],
-  "Plant Repairs Chat 2026-05-07": [
-    "warp_break"
+  "Print Farm Repairs Chat 2026-02-01": [
+    "dryer_heater"
   ],
-  "Plant Repairs Chat 2026-05-20": [
-    "pump_cavitation"
+  "Print Farm Repairs Chat 2026-02-11": [
+    "resin_lcd"
   ],
-  "Plant Repairs Chat 2026-06-17": [
-    "brake_slip"
+  "Print Farm Repairs Chat 2026-02-16": [
+    "resin_fep"
   ],
-  "Plant Repairs Chat 2026-06-25": [
-    "rapier_belt",
-    "rapier_belt"
+  "Print Farm Repairs Chat 2026-02-19": [
+    "bed_adhesion"
   ],
-  "Plant Repairs Chat 2026-07-09": [
-    "atc_alignment"
+  "Print Farm Repairs Chat 2026-03-11": [
+    "nozzle_clog"
   ],
-  "Plant Repairs Chat 2026-07-13": [
-    "spindle_bearing"
+  "Print Farm Repairs Chat 2026-03-30": [
+    "extruder_jam"
   ],
-  "Plant Repairs Chat 2026-07-15": [
-    "hose_hot_oil"
+  "Print Farm Repairs Chat 2026-04-19": [
+    "extruder_jam"
   ],
-  "Plant Repairs Chat 2026-07-20": [
-    "hose_hot_oil"
+  "Print Farm Repairs Chat 2026-05-05": [
+    "nozzle_clog"
   ],
-  "Plant Repairs Chat 2026-07-26": [
-    "cylinder_drift"
+  "Print Farm Repairs Chat 2026-05-14": [
+    "layer_shift"
   ],
-  "Plant Repairs Chat 2026-08-13": [
-    "chuck_pressure"
+  "Print Farm Repairs Chat 2026-05-20": [
+    "layer_shift"
   ],
-  "Plant Repairs Chat 2026-09-06": [
-    "hose_hot_oil"
+  "Print Farm Repairs Chat 2026-05-23": [
+    "resin_fep"
   ],
-  "Plant Repairs Chat 2026-09-19": [
-    "servo_overheat"
+  "Print Farm Repairs Chat 2026-05-26": [
+    "resin_lcd"
   ],
-  "Plant Repairs Chat 2026-10-03": [
-    "brake_slip"
+  "Print Farm Repairs Chat 2026-05-28": [
+    "bed_adhesion"
   ],
-  "Plant Repairs Chat 2026-10-09": [
-    "pressure_low"
+  "Print Farm Repairs Chat 2026-05-30": [
+    "resin_fep"
   ],
-  "Plant Repairs Chat 2026-10-19": [
-    "chip_conveyor"
+  "Print Farm Repairs Chat 2026-06-08": [
+    "resin_lcd"
   ],
-  "Plant Repairs Chat 2026-10-21": [
-    "coolant_pump_seal"
+  "Print Farm Repairs Chat 2026-07-06": [
+    "bed_adhesion",
+    "layer_shift"
   ],
-  "Plant Repairs Chat 2026-11-21": [
-    "spindle_bearing"
+  "Print Farm Repairs Chat 2026-07-07": [
+    "bed_adhesion"
   ],
-  "CNC Manual p.7": [
-    "spindle_bearing"
+  "Print Farm Repairs Chat 2026-07-12": [
+    "nozzle_clog"
   ],
-  "CNC Manual p.8": [
-    "spindle_bearing"
+  "Print Farm Repairs Chat 2026-07-15": [
+    "resin_lcd"
   ],
-  "CNC Manual p.13": [
-    "servo_overheat"
+  "Print Farm Repairs Chat 2026-07-27": [
+    "extruder_jam"
   ],
-  "CNC Manual p.14": [
-    "servo_overheat"
+  "Print Farm Repairs Chat 2026-08-01": [
+    "resin_lcd"
   ],
-  "CNC Manual p.22": [
-    "atc_alignment"
+  "Print Farm Repairs Chat 2026-08-15": [
+    "hotend_thermistor"
   ],
-  "CNC Manual p.23": [
-    "atc_alignment"
+  "Print Farm Repairs Chat 2026-08-27": [
+    "hotend_thermistor"
   ],
-  "CNC Manual p.25": [
-    "chip_conveyor"
+  "Print Farm Repairs Chat 2026-09-04": [
+    "hotend_thermistor"
   ],
-  "CNC Manual p.26": [
-    "chip_conveyor"
+  "Print Farm Repairs Chat 2026-09-20": [
+    "extruder_jam"
   ],
-  "CNC Manual p.28": [
-    "lube_low"
+  "Print Farm Repairs Chat 2026-09-29": [
+    "dryer_heater"
   ],
-  "CNC Manual p.29": [
-    "lube_low"
+  "Print Farm Repairs Chat 2026-11-04": [
+    "hotend_thermistor"
   ],
-  "CNC Manual p.31": [
-    "chuck_pressure"
+  "Print Farm Repairs Chat 2026-11-11": [
+    "resin_fep"
   ],
-  "CNC Manual p.32": [
-    "chuck_pressure"
+  "Print Farm Repairs Chat 2026-11-13": [
+    "resin_fep",
+    "dryer_heater"
   ],
-  "CNC Manual p.40": [
-    "coolant_pump_seal"
+  "Print Farm Repairs Chat 2026-11-24": [
+    "layer_shift"
   ],
-  "CNC Manual p.41": [
-    "coolant_pump_seal"
+  "FDM Printer p.6": [
+    "nozzle_clog"
   ],
-  "Hydraulic Pump Manual p.5": [
-    "pump_cavitation"
+  "FDM Printer p.7": [
+    "nozzle_clog"
   ],
-  "Hydraulic Pump Manual p.6": [
-    "pump_cavitation"
+  "FDM Printer p.9": [
+    "bed_adhesion"
   ],
-  "Hydraulic Pump Manual p.8": [
-    "pressure_low"
+  "FDM Printer p.10": [
+    "bed_adhesion"
   ],
-  "Hydraulic Pump Manual p.9": [
-    "pressure_low"
+  "FDM Printer p.12": [
+    "layer_shift"
   ],
-  "Hydraulic Pump Manual p.11": [
-    "cylinder_drift"
+  "FDM Printer p.13": [
+    "layer_shift"
   ],
-  "Hydraulic Pump Manual p.12": [
-    "cylinder_drift"
+  "FDM Printer p.15": [
+    "extruder_jam"
   ],
-  "Hydraulic Pump Manual p.14": [
-    "hose_hot_oil"
+  "FDM Printer p.16": [
+    "extruder_jam"
   ],
-  "Hydraulic Pump Manual p.15": [
-    "hose_hot_oil"
+  "FDM Printer p.18": [
+    "hotend_thermistor"
   ],
-  "Textile Loom Manual p.5": [
-    "warp_break"
+  "FDM Printer p.19": [
+    "hotend_thermistor"
   ],
-  "Textile Loom Manual p.6": [
-    "warp_break"
+  "Resin Printer p.4": [
+    "resin_fep"
   ],
-  "Textile Loom Manual p.8": [
-    "weft_sensor"
+  "Resin Printer p.5": [
+    "resin_fep"
   ],
-  "Textile Loom Manual p.9": [
-    "weft_sensor"
+  "Resin Printer p.7": [
+    "resin_lcd"
   ],
-  "Textile Loom Manual p.11": [
-    "rapier_belt"
+  "Resin Printer p.8": [
+    "resin_lcd"
   ],
-  "Textile Loom Manual p.12": [
-    "rapier_belt"
+  "Filament Dryer p.4": [
+    "dryer_heater"
   ],
-  "Textile Loom Manual p.14": [
-    "brake_slip"
-  ],
-  "Textile Loom Manual p.15": [
-    "brake_slip"
+  "Filament Dryer p.5": [
+    "dryer_heater"
   ]
 }

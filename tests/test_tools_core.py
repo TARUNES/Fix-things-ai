@@ -30,6 +30,9 @@ def test_machine_resolution(store):
     assert resolve_machine("seeyen moonu", machines).machine["id"] == "cnc-3"
     assert resolve_machine("see en see ettu", machines).machine["id"] == "cnc-8"
     assert resolve_machine("CNC 3 ah", machines).machine["id"] == "cnc-3"
+    # how browser speech recognition tends to write it
+    assert resolve_machine("see and see three", machines).machine["id"] == "cnc-3"
+    assert resolve_machine("C N C 8", machines).machine["id"] == "cnc-8"
 
 
 def test_ambiguous_returns_two_candidates_not_a_guess(store):

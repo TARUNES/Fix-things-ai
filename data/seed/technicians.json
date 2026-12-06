@@ -1,53 +1,77 @@
 [
   {
-    "id": "murugan",
-    "name": "Murugan",
+    "id": "arjun",
+    "name": "Arjun",
     "whatsapp_number": "+910000000001",
     "telegram_chat_id": "",
     "skills": [
-      "cnc",
-      "hydraulic"
+      "fdm"
     ],
     "on_shift": true
   },
   {
-    "id": "selvi",
-    "name": "Selvi",
+    "id": "meera",
+    "name": "Meera",
     "whatsapp_number": "+910000000002",
     "telegram_chat_id": "",
     "skills": [
-      "cnc"
+      "resin",
+      "dryer"
     ],
     "on_shift": true
   },
   {
-    "id": "karthik",
-    "name": "Karthik",
+    "id": "sanjay",
+    "name": "Sanjay",
     "whatsapp_number": "+910000000003",
     "telegram_chat_id": "",
     "skills": [
-      "hydraulic"
+      "fdm",
+      "resin"
     ],
     "on_shift": true
   },
   {
-    "id": "anbu",
-    "name": "Anbu",
+    "id": "nithya",
+    "name": "Nithya",
     "whatsapp_number": "+910000000004",
     "telegram_chat_id": "",
     "skills": [
-      "loom"
+      "fdm",
+      "dryer"
     ],
     "on_shift": true
   },
   {
-    "id": "lakshmi",
-    "name": "Lakshmi",
+    "id": "vikram",
+    "name": "Vikram",
     "whatsapp_number": "+910000000005",
     "telegram_chat_id": "",
     "skills": [
-      "loom",
-      "hydraulic"
+      "fdm",
+      "resin"
+    ],
+    "on_shift": true
+  },
+  {
+    "id": "zubin",
+    "name": "Zubin",
+    "whatsapp_number": "+910000000006",
+    "telegram_chat_id": "",
+    "skills": [
+      "fdm",
+      "dryer"
+    ],
+    "on_shift": true
+  },
+  {
+    "id": "farah",
+    "name": "Farah",
+    "whatsapp_number": "+910000000007",
+    "telegram_chat_id": "",
+    "skills": [
+      "resin",
+      "dryer"
     ],
     "on_shift": true
   }

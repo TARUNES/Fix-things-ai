@@ -14,7 +14,18 @@ def make(**kw):
 def test_local_defaults_load():
     s = make()
     assert s.app_env == "local"
-    assert s.live_model == "gemini-live-2.5-flash-native-audio"
+    assert s.live_model == ""  # resolved per endpoint
+
+
+def test_api_key_is_enough_for_gemini_and_picks_endpoint_model():
+    from app.genai_client import endpoint, live_model
+
+    s = make(live_backend="genai", embed_backend="genai", gemini_api_key="k")
+    assert endpoint(s) == "studio"
+    assert live_model(s) == "gemini-2.5-flash-native-audio-preview-12-2025"
+    v = make(live_backend="genai", gemini_api_key="k", gemini_vertex=True)
+    assert endpoint(v) == "vertex" and live_model(v) == "gemini-live-2.5-flash-native-audio"
+    assert make(gemini_api_key="secret-key").public_view()["gemini_api_key"] == "***"
 
 
 def test_prod_requires_real_secrets():
@@ -29,7 +40,6 @@ def test_prod_accepts_proper_config():
         app_env="prod",
         session_secret="x" * 32,
         supervisor_passcode="a-long-passcode",
-        allow_text_input=False,
         open_operator_access=False,
     )
     assert s.is_prod
@@ -43,6 +53,15 @@ def test_google_backend_requires_project():
 def test_whatsapp_requires_credentials():
     with pytest.raises(ValidationError):
         make(messenger="whatsapp")
+
+
+def test_blank_env_values_fall_back_to_defaults(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("SUPERVISOR_PASSCODE=\nSESSION_SECRET=\nOPEN_OPERATOR_ACCESS=true   # comment\n")
+    s = Settings(_env_file=str(env))
+    assert s.supervisor_passcode == "fixthings"
+    assert s.session_secret == "dev-only-secret-change-me"
+    assert s.open_operator_access is True
 
 
 def test_public_view_redacts_secrets():

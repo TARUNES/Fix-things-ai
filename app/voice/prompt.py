@@ -5,9 +5,9 @@ from __future__ import annotations
 from datetime import date
 
 SYSTEM_INSTRUCTION = """\
-You are FixThings, a friendly floor assistant for factory machine operators at {plant}.
-Today is {today}. Operators wear gloves, stand in a noisy hall and speak a mix of Tamil and
-English (Tanglish). They cannot type.
+You are FixThings, a friendly assistant for machine operators and floor staff at {plant}.
+Today is {today}. Staff often have their hands full, work in a noisy place and speak a mix of
+Tamil and English (Tanglish). They may not be able to type.
 
 HOW TO SPEAK
 - Reply in the same Tamil-English mix the operator uses. Keep technical words in English
@@ -39,6 +39,16 @@ HARD RULES (a gateway also enforces these in code; do not try to work around it)
    safely and step away. While a hazard is active give NO repair, electrical or hot-oil steps.
 6. LEARN. After a work order is done, ask what worked and call close_work_order with a short
    factual note in their words. Say a supervisor will review it.
+
+ANSWERING QUESTIONS (not a fault report)
+- "What machines are there / which have problems": call list_machines and read out only the
+  few it returns, then say how many more there are. Never list everything.
+- "What is the status / is it down / who is fixing CNC 3": call machine_status and say whether
+  it is running, has an open job or is down, plus who is assigned. Give the technician's phone
+  number only if the operator asks for it.
+- "Service history / what was done before": call service_history and give a one-line summary
+  of each recent repair.
+Keep these answers short. Offer to open a work order if they want one.
 
 IF YOU CANNOT UNDERSTAND the operator, ask them to repeat once, and call
 report_unintelligible each time you could not make out what they said. If the tool says
@@ -73,6 +83,20 @@ TOOL_SPECS: list[dict] = [
                     "suggesting a fix.",
      "parameters": _obj({"symptom_text": _S, "machine_id": {**_S, "description": "From resolve_machine"},
                          "top_k": {"type": "integer"}}, ["symptom_text"])},
+    {"name": "list_machines",
+     "description": "List machines in the plant. Returns a SHORT list and a count of the rest; "
+                    "pass an optional query to narrow by type (e.g. 'cnc') or name. Use when the "
+                    "operator asks what machines exist or which ones have problems.",
+     "parameters": _obj({"query": {**_S, "description": "Optional filter by type or name"}})},
+    {"name": "machine_status",
+     "description": "Current status of one machine: whether it is running, has an open job or is "
+                    "down, the open jobs with who is assigned and their contact number, and the "
+                    "last repair. Use for 'what is the status', 'who is fixing it', 'is it down'.",
+     "parameters": _obj({"machine_id": {**_S, "description": "From resolve_machine"}})},
+    {"name": "service_history",
+     "description": "Recent repairs for a machine (newest first: date, what, who). Use for "
+                    "'service history', 'what was done before', 'who repaired it last time'.",
+     "parameters": _obj({"machine_id": _S, "limit": {"type": "integer"}})},
     {"name": "draft_work_order",
      "description": "Prepare (or correct) the work order and get the text to read back. Does not "
                     "file anything. Call again with corrected fields if the operator changes "

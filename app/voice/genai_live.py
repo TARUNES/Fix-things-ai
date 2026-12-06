@@ -7,7 +7,6 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from google import genai
 from google.genai import types
 
 from app.config import Settings
@@ -138,13 +137,18 @@ class GenAILiveSession:
 
 class GenAILiveBackend:
     def __init__(self, settings: Settings) -> None:
+        from app.genai_client import live_api_version, live_model, make_client
+
         self._s = settings
-        self._client = genai.Client(
-            vertexai=True, project=settings.google_cloud_project, location=settings.live_location)
+        self._model = live_model(settings)
+        self._client = make_client(settings, location=settings.live_location,
+                                   api_version=live_api_version(settings))
 
     @asynccontextmanager
     async def connect(self, system_instruction: str, tools: list[dict],
-                      resumption_handle: str | None = None):
-        config = build_live_config(self._s, system_instruction, tools, resumption_handle)
-        async with self._client.aio.live.connect(model=self._s.live_model, config=config) as sess:
+                      resumption_handle: str | None = None, options: dict | None = None):
+        # options: per-call agent settings from the console (voice, language, VAD).
+        settings = self._s.model_copy(update=options) if options else self._s
+        config = build_live_config(settings, system_instruction, tools, resumption_handle)
+        async with self._client.aio.live.connect(model=self._model, config=config) as sess:
             yield GenAILiveSession(sess)

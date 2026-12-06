@@ -1,0 +1,20 @@
+# CI/CD: test, then deploy on every push to main.
+# Create the trigger once:
+#   gcloud builds triggers create github --repo-name=REPO --repo-owner=OWNER \
+#     --branch-pattern='^main$' --build-config=cloudbuild.yaml
+# The Cloud Build service account needs roles/run.admin and roles/iam.serviceAccountUser.
+steps:
+  - id: test
+    name: python:3.12-slim
+    entrypoint: bash
+    args: ["-c", "pip install -q -e '.[dev]' && python -m ruff check . && python -m pytest -q --timeout=60"]
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    env: ["PROJECT_ID=$PROJECT_ID"]
+    args: ["./infra/deploy.sh"]
+
+timeout: 1800s
+options:
+  logging: CLOUD_LOGGING_ONLY

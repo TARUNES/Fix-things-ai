@@ -1,126 +1,176 @@
 [
   {
-    "id": "cnc-1",
-    "name": "CNC 1",
-    "plant": "Demo Plant",
-    "type": "cnc",
+    "id": "printer-a1",
+    "name": "Printer A1",
+    "plant": "Print Farm",
+    "type": "fdm",
     "aliases": [
-      "CNC-1",
-      "cnc onnu",
-      "cnc1",
-      "see en see onnu",
-      "seeyen 1",
-      "seeyen onnu"
+      "Printer-A1",
+      "a1 printer",
+      "fdm 1",
+      "printer a1",
+      "printer one",
+      "printera1"
     ],
     "active": true
   },
   {
-    "id": "cnc-3",
-    "name": "CNC 3",
-    "plant": "Demo Plant",
-    "type": "cnc",
+    "id": "printer-a2",
+    "name": "Printer A2",
+    "plant": "Print Farm",
+    "type": "fdm",
     "aliases": [
-      "CNC-3",
-      "cnc moonu",
-      "cnc3",
-      "see en see moonu",
-      "seeyen 3",
-      "seeyen moonu"
+      "Printer-A2",
+      "a2 printer",
+      "fdm 2",
+      "printer a2",
+      "printer two",
+      "printera2"
     ],
     "active": true
   },
   {
-    "id": "cnc-5",
-    "name": "CNC 5",
-    "plant": "Demo Plant",
-    "type": "cnc",
+    "id": "printer-a3",
+    "name": "Printer A3",
+    "plant": "Print Farm",
+    "type": "fdm",
     "aliases": [
-      "CNC-5",
-      "cnc anju",
-      "cnc5",
-      "see en see anju",
-      "seeyen 5",
-      "seeyen anju"
+      "Printer-A3",
+      "a3 printer",
+      "fdm 3",
+      "printer a3",
+      "printer three",
+      "printera3"
     ],
     "active": true
   },
   {
-    "id": "cnc-8",
-    "name": "CNC 8",
-    "plant": "Demo Plant",
-    "type": "cnc",
+    "id": "printer-a4",
+    "name": "Printer A4",
+    "plant": "Print Farm",
+    "type": "fdm",
     "aliases": [
-      "CNC-8",
-      "cnc ettu",
-      "cnc8",
-      "see en see ettu",
-      "seeyen 8",
-      "seeyen ettu"
+      "Printer-A4",
+      "a4 printer",
+      "fdm 4",
+      "printer a4",
+      "printer four",
+      "printera4"
     ],
     "active": true
   },
   {
-    "id": "hyd-1",
-    "name": "Hydraulic Press 1",
-    "plant": "Demo Plant",
-    "type": "hydraulic",
+    "id": "printer-a5",
+    "name": "Printer A5",
+    "plant": "Print Farm",
+    "type": "fdm",
     "aliases": [
-      "Hydraulic-Press-1",
-      "hydraulic press 1",
-      "hydraulic press onnu",
-      "hydraulicpress1"
+      "Printer-A5",
+      "a5 printer",
+      "fdm 5",
+      "printer a5",
+      "printer five",
+      "printera5"
     ],
     "active": true
   },
   {
-    "id": "hyd-2",
-    "name": "Hydraulic Press 2",
-    "plant": "Demo Plant",
-    "type": "hydraulic",
+    "id": "printer-a6",
+    "name": "Printer A6",
+    "plant": "Print Farm",
+    "type": "fdm",
     "aliases": [
-      "Hydraulic-Press-2",
-      "hydraulic press 2",
-      "hydraulic press rendu",
-      "hydraulicpress2"
+      "Printer-A6",
+      "a6 printer",
+      "fdm 6",
+      "printer a6",
+      "printer six",
+      "printera6"
     ],
     "active": true
   },
   {
-    "id": "loom-1",
-    "name": "Loom 1",
-    "plant": "Demo Plant",
-    "type": "loom",
+    "id": "fdm-xl-1",
+    "name": "FDM XL 1",
+    "plant": "Print Farm",
+    "type": "fdm",
     "aliases": [
-      "Loom-1",
-      "loom 1",
-      "loom onnu",
-      "loom1"
+      "FDM-XL-1",
+      "fdm xl one",
+      "fdmxl1",
+      "large format one",
+      "xl printer one"
     ],
     "active": true
   },
   {
-    "id": "loom-2",
-    "name": "Loom 2",
-    "plant": "Demo Plant",
-    "type": "loom",
+    "id": "fdm-xl-2",
+    "name": "FDM XL 2",
+    "plant": "Print Farm",
+    "type": "fdm",
     "aliases": [
-      "Loom-2",
-      "loom 2",
-      "loom rendu",
-      "loom2"
+      "FDM-XL-2",
+      "fdm xl two",
+      "fdmxl2",
+      "large format two",
+      "xl printer two"
     ],
     "active": true
   },
   {
-    "id": "loom-5",
-    "name": "Loom 5",
-    "plant": "Demo Plant",
-    "type": "loom",
+    "id": "resin-1",
+    "name": "Resin Printer 1",
+    "plant": "Print Farm",
+    "type": "resin",
     "aliases": [
-      "Loom-5",
-      "loom 5",
-      "loom anju",
-      "loom5"
+      "Resin-Printer-1",
+      "resin 1",
+      "resin one",
+      "resin printer",
+      "resinprinter1",
+      "sla printer"
+    ],
+    "active": true
+  },
+  {
+    "id": "resin-2",
+    "name": "Resin Printer 2",
+    "plant": "Print Farm",
+    "type": "resin",
+    "aliases": [
+      "Resin-Printer-2",
+      "resin 2",
+      "resin printer two",
+      "resin two",
+      "resinprinter2",
+      "sla printer two"
+    ],
+    "active": true
+  },
+  {
+    "id": "filament-dryer",
+    "name": "Filament Dryer",
+    "plant": "Print Farm",
+    "type": "dryer",
+    "aliases": [
+      "Filament-Dryer",
+      "dryer",
+      "filament dryer",
+      "filamentdryer"
+    ],
+    "active": true
+  },
+  {
+    "id": "filament-dryer-2",
+    "name": "Filament Dryer 2",
+    "plant": "Print Farm",
+    "type": "dryer",
+    "aliases": [
+      "Filament-Dryer-2",
+      "dryer 2",
+      "dryer two",
+      "filament dryer two",
+      "filamentdryer2"
     ],
     "active": true
   }

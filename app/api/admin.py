@@ -82,13 +82,22 @@ _EDITABLE = {
     "retrieval_min_score": (float, 0.0, 1.0),
     "max_session_seconds": (int, 60, 3600),
     "unintelligible_limit": (int, 1, 10),
+    "vad_silence_ms": (int, 200, 3000),
 }
-_EDITABLE_TEXT = {"supervisor_contact", "plant_name"}
+_EDITABLE_TEXT = {"supervisor_contact", "plant_name", "greeting", "live_language_hint"}
+_EDITABLE_BOOL = {"chat_enabled", "call_enabled"}
+# Prebuilt Gemini Live voices (see the Live API docs for the current list).
+VOICES = ["Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr"]
+_EDITABLE_CHOICE = {
+    "live_voice": VOICES,
+    "vad_start_sensitivity": ["low", "high"],
+    "vad_end_sensitivity": ["low", "high"],
+}
 
 
 @router.get("/settings/runtime")
 async def get_runtime(c: Container = Depends(get_container)) -> dict:
-    return c.runtime()
+    return {**c.runtime(), "choices": {"live_voice": VOICES, "vad": ["low", "high"]}}
 
 
 @router.put("/settings/runtime")
@@ -105,10 +114,21 @@ async def put_runtime(body: dict = Body(...), c: Container = Depends(get_contain
                 raise HTTPException(422, f"{key} must be between {lo} and {hi}")
             clean[key] = number
         elif key in _EDITABLE_TEXT:
-            clean[key] = str(value).strip()[:80]
+            clean[key] = str(value).strip()[:300 if key == "greeting" else 80]
+        elif key in _EDITABLE_BOOL:
+            if not isinstance(value, bool):
+                raise HTTPException(422, f"{key} must be true or false")
+            clean[key] = value
+        elif key in _EDITABLE_CHOICE:
+            if value not in _EDITABLE_CHOICE[key]:
+                raise HTTPException(422, f"{key} must be one of {_EDITABLE_CHOICE[key]}")
+            clean[key] = value
         else:
             raise HTTPException(422, f"{key} is not editable")
     stored = c.store.get("settings", "runtime") or {}
+    merged = {**c.runtime(), **clean}
+    if not (merged["chat_enabled"] or merged["call_enabled"]):
+        raise HTTPException(422, "keep at least one of chat or call enabled")
     stored.update(clean, updated_at=now_iso())
     await asyncio.to_thread(c.store.put, "settings", "runtime", stored)
     if "retrieval_min_score" in clean:

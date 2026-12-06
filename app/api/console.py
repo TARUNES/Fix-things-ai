@@ -16,6 +16,7 @@ from app.container import Container
 from app.domain.models import now_iso
 from app.ingest.pipeline import index_note
 from app.metrics import compute_metrics
+from app.tools.lookups import OPEN_STATUSES, machine_state
 
 router = APIRouter()
 _throttle = auth.LoginThrottle()
@@ -102,6 +103,32 @@ async def get_call(call_id: str, c: Container = Depends(get_container)) -> dict:
 @router.get("/api/work-orders", dependencies=[Depends(require_supervisor)])
 async def work_orders(c: Container = Depends(get_container)) -> list[dict]:
     return await asyncio.to_thread(c.store.list, "work_orders", None, "created_at", True, 100)
+
+
+@router.get("/api/floor", dependencies=[Depends(require_supervisor)])
+async def floor(c: Container = Depends(get_container)) -> dict:
+    """Live machine-status board: every machine with its state and open-job count."""
+    def build() -> dict:
+        machines = sorted([m for m in c.store.list("machines") if m.get("active", True)],
+                          key=lambda m: (m.get("type", ""), m["name"]))
+        open_by: dict[str, list[dict]] = {}
+        techs = {t["id"]: t["name"] for t in c.store.list("technicians")}
+        for w in c.store.list("work_orders"):
+            if w["status"] in OPEN_STATUSES:
+                open_by.setdefault(w["machine_id"], []).append(w)
+        rows = []
+        for m in machines:
+            jobs = open_by.get(m["id"], [])
+            rows.append({
+                "machine_id": m["id"], "name": m["name"], "type": m.get("type", ""),
+                "state": machine_state(c.store, m["id"], jobs), "open_jobs": len(jobs),
+                "top": sorted(jobs, key=lambda w: w["priority"])[0] if jobs else None,
+                "assignee": techs.get(jobs[0]["assignee"], "") if jobs else "",
+            })
+        counts = {s: sum(1 for r in rows if r["state"] == s) for s in ("running", "job_open", "down")}
+        return {"machines": rows, "counts": counts}
+
+    return await asyncio.to_thread(build)
 
 
 @router.get("/api/escalations", dependencies=[Depends(require_supervisor)])
