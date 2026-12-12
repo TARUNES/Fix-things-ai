@@ -1,0 +1,7 @@
+[
+  {"date": "2026-03-12", "machine_id": "CNC-3", "machine_type": "CNC", "author": "Murugan", "text": "CNC-3 spindle vibration la bearing dhaan problem. 6205 bearing replace panna sound poidum. Coolant seal um leak aagardhu, seal maathunga."},
+  {"date": "2026-04-02", "machine_id": "CNC-8", "machine_type": "CNC", "author": "Murugan", "text": "CNC-8 coolant flow illa, line block aayiduchu. Seal um weak. Line clear panni seal maathunga."},
+  {"date": "2026-06-01", "machine_id": "PUMP-2", "machine_type": "PUMP", "author": "Saravanan", "text": "Hydraulic pump la hot oil leak. Careful, sudu oil. Machine isolate panni oil seal maathunga."},
+  {"date": "2026-07-04", "machine_id": "LOOM-2", "machine_type": "LOOM", "author": "Lakshmi", "text": "Loom slow aagudhu, belt slip. V-belt A40 maathi tension set pannunga, 10mm deflection."},
+  {"date": "2026-09-10", "machine_id": "CNC-6", "machine_type": "CNC", "author": "Arun", "text": "Panel la fuse blow aayiduchu, machine dead. 16A fuse maathi wiring check pannunga."}
+]

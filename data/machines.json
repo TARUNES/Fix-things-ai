@@ -1,0 +1,14 @@
+[
+  {"id": "CNC-1", "type": "CNC", "name": "CNC Lathe 1", "line": "A", "status": "running", "down_since": null},
+  {"id": "CNC-2", "type": "CNC", "name": "CNC Lathe 2", "line": "A", "status": "running", "down_since": null},
+  {"id": "CNC-3", "type": "CNC", "name": "CNC Mill 3", "line": "A", "status": "running", "down_since": null},
+  {"id": "CNC-4", "type": "CNC", "name": "CNC Mill 4", "line": "B", "status": "running", "down_since": null},
+  {"id": "CNC-5", "type": "CNC", "name": "CNC Lathe 5", "line": "B", "status": "running", "down_since": null},
+  {"id": "CNC-6", "type": "CNC", "name": "CNC Mill 6", "line": "B", "status": "running", "down_since": null},
+  {"id": "CNC-7", "type": "CNC", "name": "CNC Lathe 7", "line": "C", "status": "running", "down_since": null},
+  {"id": "CNC-8", "type": "CNC", "name": "CNC Mill 8", "line": "C", "status": "down", "down_since": "2026-11-30T03:10:00"},
+  {"id": "PUMP-1", "type": "PUMP", "name": "Coolant Pump 1", "line": "A", "status": "running", "down_since": null},
+  {"id": "PUMP-2", "type": "PUMP", "name": "Hydraulic Pump 2", "line": "B", "status": "running", "down_since": null},
+  {"id": "LOOM-1", "type": "LOOM", "name": "Power Loom 1", "line": "T", "status": "running", "down_since": null},
+  {"id": "LOOM-2", "type": "LOOM", "name": "Power Loom 2", "line": "T", "status": "down", "down_since": "2026-11-30T09:05:00"}
+]

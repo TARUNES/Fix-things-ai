@@ -1,11 +1,10 @@
 """Backend-neutral Live API contract. The call controller only sees these types."""
-
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Protocol, Union
 
 
 @dataclass
@@ -15,12 +14,12 @@ class AudioOut:
 
 @dataclass
 class InputText:
-    text: str  # incremental input transcription
+    text: str  # incremental transcription of the operator
 
 
 @dataclass
 class OutputText:
-    text: str  # incremental output transcription
+    text: str  # incremental transcription of the agent
 
 
 @dataclass
@@ -56,8 +55,8 @@ class Usage:
     tokens_out: int = 0
 
 
-LiveEvent = (AudioOut | InputText | OutputText | ToolCall | Interrupted | TurnComplete
-             | ResumptionHandle | GoAway | Usage)
+LiveEvent = Union[AudioOut, InputText, OutputText, ToolCall, Interrupted, TurnComplete,
+                  ResumptionHandle, GoAway, Usage]
 
 
 class LiveSession(Protocol):
@@ -68,6 +67,8 @@ class LiveSession(Protocol):
 
 
 class LiveBackend(Protocol):
+    name: str
+
     def connect(
         self, system_instruction: str, tools: list[dict], resumption_handle: str | None = None,
         options: dict | None = None,

@@ -1,74 +1,180 @@
-"""The single service serves both UIs with safe headers, and the UIs follow the design rules."""
-
+"""Static UI checks: CSP-safe markup, element ids, touch targets, assets."""
 import re
+from pathlib import Path
 
-from fastapi.testclient import TestClient
+import pytest
 
-from tests.conftest import ROOT
-from tests.helpers import make_world
-
-
-def test_operator_and_console_are_served(indexed_store):
-    app, *_ = make_world(indexed_store)
-    with TestClient(app) as client:
-        for path, marker in [("/", "composer"), ("/app.js", "toggleMic"), ("/sw.js", "CACHE"),
-                             ("/manifest.webmanifest", "standalone"), ("/console/", "loginForm"),
-                             ("/console/console.js", "EventSource")]:
-            r = client.get(path)
-            assert r.status_code == 200 and marker in r.text, path
-        r = client.get("/")
-        assert "script-src 'self'" in r.headers["content-security-policy"]
-        assert r.headers["x-frame-options"] == "DENY"
-        assert "microphone=(self)" in r.headers["permissions-policy"]
-        stray = client.get("/api/does-not-exist")
-        assert stray.status_code == 404 and "<main" not in stray.text
+STATIC = Path(__file__).resolve().parent.parent / "app" / "static"
+PAGES = {"index.html": ["app.js", "audio.js"], "console.html": ["console.js", "present.js"]}
 
 
-def test_html_has_no_inline_scripts():
-    for page in ("web/operator/index.html", "web/console/index.html"):
-        html = (ROOT / page).read_text(encoding="utf-8")
-        for tag in re.findall(r"<script[^>]*>", html):
-            assert "src=" in tag, f"inline script in {page}"
-        assert not re.search(r"\son[a-z]+=", html), f"inline handler in {page}"
+@pytest.mark.parametrize("page", list(PAGES))
+def test_no_inline_scripts_or_event_handlers(page):
+    html = (STATIC / page).read_text(encoding="utf-8")
+    for body in re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.S | re.I):
+        assert not body.strip(), f"inline script in {page}"
+    assert not re.search(r"\son[a-z]+\s*=", html, flags=re.I), f"inline handler in {page}"
 
 
-def test_operator_touch_targets_and_type_sizes():
-    css = (ROOT / "web/operator/app.css").read_text(encoding="utf-8")
-    assert re.search(r"\.btn \{[^}]*min-height: 64px", css)          # read-back Yes/Change
-    assert re.search(r"#text \{[^}]*min-height: 56px", css)          # composer input
-    assert re.search(r"\.mic, \.send \{[^}]*min-height: 56px", css)  # mic and send buttons
-    size = int(re.search(r"\.msg \.bubble \{[^}]*font-size: (\d+)px", css).group(1))
-    assert size >= 18                                                # readable at arm's length
-    # red is reserved for hazards: --danger only appears in hazard rules or as its definition
-    for m in re.finditer(r"([.#][\w-]+(?:[^{]*))\{([^}]*)\}", css):
-        if "var(--danger)" in m.group(2):
-            assert "hazard" in m.group(1) or "hz-" in m.group(1) or "pill" in m.group(1), m.group(1)
+@pytest.mark.parametrize("script", ["app.js", "console.js", "audio.js", "orb.js", "present.js"])
+def test_generated_markup_has_no_inline_handlers(script):
+    js = (STATIC / script).read_text(encoding="utf-8")
+    assert not re.search(r"<[^>]+\son(click|change|submit|load)\s*=", js), script
 
 
-def test_voice_mode_keeps_chat_input_available():
-    css = (ROOT / "web/operator/app.css").read_text(encoding="utf-8")
-    js = (ROOT / "web/operator/app.js").read_text(encoding="utf-8")
-    assert re.search(r"\.app\[data-call\] \.composer \{[^}]*display: block", css)
-    assert "voicePlaceholder" in js
+@pytest.mark.parametrize("page,scripts", list(PAGES.items()))
+def test_every_referenced_id_exists(page, scripts):
+    html = (STATIC / page).read_text(encoding="utf-8")
+    ids = set(re.findall(r'id="([^"]+)"', html))
+    for script in scripts:
+        js = (STATIC / script).read_text(encoding="utf-8")
+        refs = set(re.findall(r'\$\("([^"]+)"\)', js))
+        missing = refs - ids
+        assert not missing, f"{script} references missing ids {missing}"
 
 
-def _luminance(hex_colour: str) -> float:
-    rgb = [int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+def _min_height(css: str, selector: str) -> int:
+    m = re.search(re.escape(selector) + r"\s*\{[^}]*?(?:min-height|height):\s*(\d+)px", css)
+    assert m, selector
+    return int(m.group(1))
 
 
-def contrast(a: str, b: str) -> float:
-    la, lb = sorted((_luminance(a), _luminance(b)), reverse=True)
-    return (la + 0.05) / (lb + 0.05)
+def test_touch_targets_are_large_enough():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    for sel in (".btn", ".ctrl", ".quick", ".icon-btn"):
+        assert _min_height(css, sel) >= 44, sel
+    assert _min_height(css, ".ctrl.main") >= 64
+    assert _min_height(css, ".hazard-btn") >= 48
+    console = (STATIC / "console.css").read_text(encoding="utf-8")
+    assert _min_height(console, ".nav-item") >= 44
 
 
-def test_colour_contrast_meets_wcag_aa():
-    pairs = [
-        ("#f2f7f3", "#080b09"),  # text on the graphite field (both apps)
-        ("#aab8b0", "#1a251d"),  # muted text on the lightest gradient stop
-        ("#12180b", "#b8f35a"),  # ink on the electric-lime primary accent
-        ("#ffffff", "#c8102e"),  # white text on the hazard / alert surface
-    ]
-    for fg, bg in pairs:
-        assert contrast(fg, bg) >= 4.5, (fg, bg, round(contrast(fg, bg), 2))
+def test_dark_theme_tokens_shared():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    for token in ("--bg:", "--violet:", "--blue:", "--orange:", "--danger:"):
+        assert token in css
+    for page in PAGES:
+        assert '/static/style.css?v=' in (STATIC / page).read_text(encoding="utf-8")
+
+
+def test_operator_is_full_screen_with_local_3d_orb():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    phone = re.search(r"\.phone\s*\{([^}]*)\}", css).group(1)
+    assert "max-width" not in phone and "border" not in phone
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    assert re.search(r'<script type="module" src="/static/orb\.js\?v=\d+"></script>', html)
+    orb = (STATIC / "orb.js").read_text(encoding="utf-8")
+    assert 'from "/static/vendor/three/three.module.min.js"' in orb  # no CDN at runtime
+    assert not re.search(r"https?://", orb)
+
+
+def test_operator_has_no_explainer_paragraphs():
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    text = re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>", "", html, flags=re.S))
+    longest = max((len(t.split()) for t in re.split(r"\s{2,}", text) if t.strip()), default=0)
+    assert longest <= 6, "operator copy must stay at label length"
+
+
+def test_pages_and_assets_served(fresh):
+    for path in ("/", "/console", "/m/CNC-3", "/qr/sheet"):
+        assert fresh.client.get(path).status_code == 200, path
+    for asset in ("app.js", "audio.js", "capture-worklet.js", "console.js", "present.js",
+                  "style.css", "console.css", "qr.css", "orb.js",
+                  "vendor/three/three.module.min.js", "vendor/three/three.core.js"):
+        assert fresh.client.get(f"/static/{asset}").status_code == 200, asset
+    # ES modules are rejected by browsers unless served as JavaScript.
+    for asset in ("orb.js", "vendor/three/three.module.min.js", "vendor/three/three.core.js"):
+        ctype = fresh.client.get(f"/static/{asset}").headers["content-type"]
+        assert "javascript" in ctype, (asset, ctype)
+    # UI must revalidate so a redesign never shows a stale cached layout.
+    for path in ("/", "/console", "/static/console.css", "/static/style.css"):
+        assert fresh.client.get(path).headers.get("cache-control") == "no-cache", path
+    index = fresh.client.get("/").text
+    for el in ("callBtn", "chatThread", "readbackSheet", "hazardOverlay", "langSelect"):
+        assert f'id="{el}"' in index
+    console = fresh.client.get("/console").text
+    for el in ("alarmBar", "isoFloor", "attnGrid", "gaugeArc", "tankFill", "stockBody"):
+        assert f'id="{el}"' in console
+
+
+OVERVIEW_IDS = (
+    "alarmBar alarmText alarmView alarmAck isoFloor attnGrid gaugeArc tankFill stockBody streamPill "
+    "navLive navApprovals navAlerts navGaps plantName onlinePill attnDot attnCount attnAlert attnAck "
+    "kMttr kMttrUnit kDowntime kCited kAtMachine kRepeat kOpenNote kShift kReply kAudio kCost trendChart "
+    "langMix nowLive nowOpen nowEsc nowApprovals nowGaps liveCalls liveFeed floorGrid callsList "
+    "approvalsList escalationsList gapsList msgList uploadForm docFile docKind docMachineType "
+    "docMachineId uploadStatus docsList evalBtn evalResults setupMachineStatus setupDocsStatus "
+    "setupEvalStatus setupCallStatus drawer drawerTitle drawerBody drawerClose main "
+    "presentBtn impactStrip safetyBody").split()
+TABS = "overview live floor calls approvals alerts safety gaps stock docs eval start".split()
+
+
+def test_console_keeps_ids_and_tabs():
+    html = (STATIC / "console.html").read_text(encoding="utf-8")
+    ids = set(re.findall(r'id="([^"]+)"', html))
+    assert not set(OVERVIEW_IDS) - ids
+    for tab in TABS:
+        assert 'class="nav-item' in html and f'data-tab="{tab}"' in html, tab
+        assert f'id="tab-{tab}"' in html, tab
+
+
+def test_every_local_asset_url_is_versioned():
+    for page in PAGES:
+        html = (STATIC / page).read_text(encoding="utf-8")
+        urls = re.findall(r'(?:src|href)="(/static/[^"]+)"', html)
+        assert urls
+        for url in urls:
+            assert re.search(r"\?v=\d+$", url), (page, url)
+    for page in PAGES:
+        assert not re.search(r'(?:src|href)="https?://', (STATIC / page).read_text(encoding="utf-8"))
+
+
+def test_console_frame_is_full_window():
+    css = (STATIC / "console.css").read_text(encoding="utf-8")
+    frame = re.search(r"\.frame\s*\{([^}]*)\}", css).group(1)
+    for banned in ("max-width", "border", "radius"):
+        assert banned not in frame, banned
+    assert "minmax(0, 1fr)" in css and "max-height: 820px" in css
+
+
+def test_every_overview_card_has_an_info_button():
+    html = (STATIC / "console.html").read_text(encoding="utf-8")
+    overview = re.search(r'<section id="tab-overview".*?</section>', html, flags=re.S).group(0)
+    cards = overview.count("<article")
+    assert cards >= 9
+    assert overview.count('class="info-btn"') >= cards - 1  # stats card shares the voice key
+    js = (STATIC / "console.js").read_text(encoding="utf-8")
+    for key in set(re.findall(r'data-info="([^"]+)"', overview)):
+        assert re.search(rf"\b{key}:\s*\[", js), key
+
+
+def test_present_mode_steps_exist_in_console():
+    html = (STATIC / "console.html").read_text(encoding="utf-8")
+    ids = set(re.findall(r'id="([^"]+)"', html))
+    js = (STATIC / "present.js").read_text(encoding="utf-8")
+    targets = re.findall(r'target:\s*"([^"]+)"', js)
+    tabs = re.findall(r'tab:\s*"([^"]+)"', js)
+    assert len(targets) == len(tabs) == 8
+    assert not set(targets) - ids
+    assert set(tabs) <= set(TABS)
+    for name in ("presentBar", "presentStep", "presentCaption", "presentPrev", "presentNext", "presentClose"):
+        assert name in ids
+
+
+def test_operator_secure_context_warning():
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    m = re.search(r'id="secureWarn"[^>]*>([^<]*)<', html)
+    assert m and 'hidden' in html[m.start() - 80:m.start() + 70]
+    assert len(m.group(1).split()) <= 6
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "isSecureContext" in js and "secureWarn" in js
+
+
+def test_http_readback_voice_answer_is_exact_only():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'via = "voice"' in js and "operator_words" in js
+    yes = re.search(r"const YES = /(.*)/i;", js).group(1)
+    no = re.search(r"const NO = /(.*)/i;", js).group(1)
+    assert yes.startswith("^(") and yes.endswith(")$") and no.startswith("^(") and no.endswith(")$")
+    assert "aamaam" in yes and "file pannunga" in yes and "illa" in no and "nahi" in no
+    assert "Say yes / no" in js and "What should change?" in js

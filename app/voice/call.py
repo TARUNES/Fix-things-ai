@@ -1,5 +1,12 @@
-"""One operator call: browser WebSocket <-> Live session, with the safety logic around it."""
+"""One live call: Gemini Live (or the scripted backend) <-> browser.
 
+Responsibilities kept in code, not in the prompt:
+  * hazard scan on every operator caption and typed message -> latch + escalate
+  * voice evidence: a read-back is "spoken" only when the model's turn that
+    delivered it completes; operator input after that is the reply
+  * button Yes/Change go through the same gated commit
+  * reconnect (3 tries), session cap, metrics and transcript persistence
+"""
 from __future__ import annotations
 
 import asyncio
@@ -8,12 +15,16 @@ import logging
 import time
 from array import array
 from collections.abc import Awaitable, Callable
+from datetime import datetime
+from typing import Any
 
-from app.container import CallSlot, Container
-from app.domain.models import now_iso
-from app.obs import log_event
-from app.voice.hazard import detect_hazards
-from app.voice.live import (
+from .. import scope, service
+from ..events import bus
+from ..gate import GateRejection
+from ..languages import HAZARD_LINES, LANGUAGES, detect_hazards, normalise_language
+from ..settings import settings
+from .genai_live import describe_live_error
+from .live import (
     AudioOut,
     GoAway,
     InputText,
@@ -24,18 +35,22 @@ from app.voice.live import (
     TurnComplete,
     Usage,
 )
-from app.voice.prompt import TOOL_SPECS, system_instruction
-from app.voice.router import ToolRouter
-from app.voice.state import CallState, GateRejection
+from .prompt import TOOL_SPECS, system_instruction
+from .router import CallState, VoiceRouter
 
-log = logging.getLogger("fixthings.call")
+log = logging.getLogger("shopfloor.voice.call")
+
+MAX_RECONNECTS = 3
+VOICE_RMS = 500
+RESUME_GRACE_S = 120.0
 
 SendJson = Callable[[dict], Awaitable[None]]
 SendBytes = Callable[[bytes], Awaitable[None]]
 
-VOICE_RMS = 500  # int16 RMS above this counts as the operator speaking (used for latency only)
-RESUME_GRACE_S = 120
-MAX_RECONNECTS = 3
+# sid -> controller, for concurrency limits and the dashboard.
+CALLS: dict[str, CallController] = {}
+# sid -> (resumption handle, detached_at): lets a dropped call continue.
+RESUME: dict[str, tuple[str, float]] = {}
 
 
 def rms(pcm: bytes) -> float:
@@ -43,142 +58,118 @@ def rms(pcm: bytes) -> float:
     samples.frombytes(pcm[: len(pcm) - (len(pcm) % 2)])
     if not samples:
         return 0.0
-    step = max(1, len(samples) // 160)  # subsample: cheap and enough to detect speech
+    step = max(1, len(samples) // 160)
     picked = samples[::step]
     return (sum(s * s for s in picked) / len(picked)) ** 0.5
 
 
-def describe_live_error(exc: Exception) -> str:
-    """A readable reason for a failed Live connection (HTTP status and server message)."""
-    parts = [type(exc).__name__]
-    response = getattr(exc, "response", None)  # websockets InvalidStatus carries the response
-    status = getattr(response, "status_code", None)
-    if status:
-        parts.append(f"HTTP {status}")
-        body = getattr(response, "body", b"") or b""
-        if body:
-            parts.append(body.decode("utf-8", "replace")[:300])
-    message = str(exc)
-    if message and message not in " ".join(parts):
-        parts.append(message[:300])
-    return ": ".join(parts)
-
-
-def is_garbled(text: str) -> bool:
-    text = text.strip()
-    return bool(text) and sum(ch.isalpha() for ch in text) < 2
+def _persist_line(sid: str, role: str, text: str) -> None:
+    with contextlib.suppress(Exception):
+        with service.WRITE_LOCK:
+            service.conn.execute(
+                "INSERT INTO call_transcripts (plant_id, session_id, created_at, role, text) "
+                "VALUES (?,?,?,?,?)",
+                (settings.plant_id, sid, service.now(), role, text[:2000]))
+            service.conn.commit()
 
 
 class CallController:
-    def __init__(self, container: Container, session_id: str, send_json: SendJson,
-                 send_bytes: SendBytes, state: CallState | None = None,
-                 operator_label: str = "") -> None:
-        self.c = container
-        self.sid = session_id
+    def __init__(self, sid: str, send_json: SendJson, send_bytes: SendBytes, backend: Any,
+                 *, language: str = "ta", machine_id: str | None = None,
+                 channel: str = "live") -> None:
+        self.sid = sid
         self._send_json, self._send_bytes = send_json, send_bytes
-        self.resumed = state is not None
-        runtime = container.runtime()
-        self.state = state or CallState(session_id, plant=runtime["plant_name"])
-        self.operator_label = operator_label
-        self.router = ToolRouter(container, self.state, self._emit)
+        self.backend = backend
+        self.state = CallState(sid, language, machine_id)
+        self.router = VoiceRouter(self.state, self._emit)
         self.router.on_handoff = self._handoff
-        self._live = None
+        self.channel = channel
+        self.started_at = time.time()
+        self.started_iso = datetime.now().isoformat(timespec="seconds")
+        self.ui_state = ""
+        self.last_caption = ""
+        self.last_latency_ms: int | None = None
+        self.tokens_in = self.tokens_out = 0
+        self.resumption_handle = (RESUME.pop(sid, ("", 0))[0]) or None
+        self.resumed = self.resumption_handle is not None
+        self._live: Any = None
         self._ready = asyncio.Event()
         self._closing = False
+        self.ended = False
         self._tasks: set[asyncio.Task] = set()
-        self._runner: asyncio.Task | None = None
-        self._ui_state = ""
         self._turn_audio = False
+        self._user_open = self._agent_open = False
         self._user_buf = ""
-        self._user_open = False
-        self._agent_open = False
+        self._scope_flagged = False
         self._last_voice = 0.0
-        self._last_input_text = 0.0
+        self._last_input = 0.0
         self._pending_response = False
-        self._last_live_error = ""
-        self._chat_enabled = runtime["chat_enabled"]
-        self._greeting = runtime["greeting"]
-        self._cap = runtime["max_session_seconds"]
-        self._limit = runtime["unintelligible_limit"]
+        self.last_error = ""
 
-    # ------------------------------------------------------------------ emit / persist
-    async def _emit(self, kind: str, **data) -> None:
-        """Fan out one event to the operator's screen and the supervisor console."""
+    # ------------------------------------------------------------------ emit
+    async def _emit(self, kind: str, **data: Any) -> None:
         with contextlib.suppress(Exception):
             await self._send_json({"type": kind, **data})
-        self.c.bus.publish(kind, self.sid, **data)
+        meta = {"channel": self.channel, "language": self.state.language,
+                "machine_id": self.state.machine_id}
+        meta.update({k: v for k, v in data.items() if k != "session_id"})
+        bus.publish(kind, self.sid, **meta)
 
     async def _set_state(self, ui_state: str) -> None:
-        if ui_state != self._ui_state:
-            self._ui_state = ui_state
-            with contextlib.suppress(Exception):
-                await self._send_json({"type": "state", "state": ui_state})
+        if ui_state != self.ui_state:
+            self.ui_state = ui_state
+            await self._emit("state", state=ui_state)
 
-    def _doc(self) -> dict:
-        s = self.state
-        price_in, price_out = (self.c.settings.cost_inr_per_million_tokens_in,
-                               self.c.settings.cost_inr_per_million_tokens_out)
-        cost = None
-        if (price_in or price_out) and (s.tokens_in or s.tokens_out):
-            cost = round((s.tokens_in * price_in + s.tokens_out * price_out) / 1e6, 4)
-        return {
-            "id": self.sid, "started_at": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(s.started_at)),
-            "ended_at": now_iso() if s.ended else "", "status": "ended" if s.ended else "live",
-            "plant": s.plant, "operator": self.operator_label,
-            "machine_id": (s.machine or {}).get("id", ""),
-            "machine": (s.machine or {}).get("name", ""),
-            "transcript": s.transcript[-200:], "sources": s.sources, "actions": s.actions[-100:],
-            "latencies_ms": s.latencies_ms, "hazard": s.hazard_active, "hazards": s.hazards,
-            "escalations": s.escalations, "wo_id": s.wo_id, "outcome": s.outcome,
-            "tokens_in": s.tokens_in, "tokens_out": s.tokens_out, "cost_inr": cost,
-            "retrieval_status": s.last_retrieval_status,
-            "duration_s": round(time.time() - s.started_at, 1),
-            "confirmations": s.confirmation_log,
-        }
+    def summary(self) -> dict:
+        return {"session_id": self.sid, "machine_id": self.state.machine_id,
+                "language": self.state.language, "state": self.ui_state,
+                "started_at": self.started_iso,
+                "duration_s": round(time.time() - self.started_at, 1),
+                "latency_ms": self.last_latency_ms, "last_caption": self.last_caption[-200:],
+                "hazard": self.state.hazard_active, "channel": self.channel,
+                "backend": getattr(self.backend, "name", "unknown"),
+                "outcome": self.state.outcome}
 
-    async def _persist(self) -> None:
-        with contextlib.suppress(Exception):
-            await asyncio.to_thread(self.c.store.put, "sessions", self.sid, self._doc())
-
+    # ------------------------------------------------------------------ lifecycle
     def _spawn(self, coro) -> asyncio.Task:
         task = asyncio.create_task(coro)
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
         return task
 
-    # ------------------------------------------------------------------ lifecycle
     async def start(self) -> None:
-        slot = self.c.calls.get(self.sid)
-        if slot is None:
-            slot = self.c.calls[self.sid] = CallSlot(state=self.state)
-        slot.controller, slot.detached_at = self, None
-        if not self.resumed:
-            await self._emit("call_started", operator=self.operator_label, plant=self.state.plant)
+        CALLS[self.sid] = self
+        await self._emit("call_started", resumed=self.resumed, plant=settings.plant_name,
+                         backend=getattr(self.backend, "name", "unknown"))
         await self._set_state("connecting")
-        self._runner = self._spawn(self._live_runner())
+        self._spawn(self._live_runner())
         self._spawn(self._ticker())
         self._spawn(self._cap_timer())
 
     async def _live_runner(self) -> None:
         failures = 0
-        instruction = system_instruction(self.state.plant)
+        try:
+            roster = await asyncio.to_thread(service.machine_roster)
+        except Exception:
+            roster = ""
+        instruction = system_instruction(settings.plant_name, self.state.language,
+                                         machines=roster)
         while not self._closing:
             try:
-                handle = self.state.resumption_handle or None
-                async with self.c.live.connect(instruction, TOOL_SPECS, handle,
-                                               self.c.live_options()) as live:
+                async with self.backend.connect(instruction, TOOL_SPECS,
+                                                self.resumption_handle, None) as live:
                     self._live = live
                     self._ready.set()
                     await self._set_state("listening")
-                    await self._on_connected(handle is not None)
+                    await self._on_connected()
                     failures = 0
                     async for ev in live.events():
                         await self._on_event(ev)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                self._last_live_error = describe_live_error(exc)
-                log.warning("live session error: %s", self._last_live_error)
+                self.last_error = describe_live_error(exc)
+                log.warning("live session error: %s", self.last_error)
             finally:
                 self._ready.clear()
                 self._live = None
@@ -187,58 +178,56 @@ class CallController:
             failures += 1
             if failures > MAX_RECONNECTS:
                 await self._emit("error", code="live_unavailable",
-                                 message="The AI service is unavailable. Please call the supervisor.",
-                                 detail=self._last_live_error)
+                                 message="Live voice is unavailable. Switching to push-to-talk.",
+                                 detail=self.last_error[:300])
                 await self.end("live_unavailable")
                 return
             with contextlib.suppress(Exception):
-                await self._send_json({"type": "reconnecting"})
-            await asyncio.sleep(min(1.0 * failures, 3.0))
+                await self._send_json({"type": "reconnecting", "attempt": failures})
+            await asyncio.sleep(min(0.2 * failures, 1.0))
 
-    async def _on_connected(self, resumed_handle: bool) -> None:
-        if self.resumed or resumed_handle:
-            msg = ("[SYSTEM] The connection dropped and is restored. Say briefly that you are back "
-                   "and continue where you left off. Do not repeat everything.")
-        elif self._greeting:
-            msg = (f"[SYSTEM] The operator just connected. Greet them by saying: "
-                   f"\"{self._greeting}\"")
+    async def _on_connected(self) -> None:
+        if self.resumed:
+            msg = ("[SYSTEM] The connection dropped and is restored. Say briefly that you are "
+                   "back and continue where you left off.")
         else:
-            msg = ("[SYSTEM] The operator just connected. Greet them in one short Tanglish "
-                   "sentence and ask which machine has a problem.")
+            machine = ""
+            if self.state.machine_id:
+                try:
+                    brief = await asyncio.to_thread(service.machine_brief, self.state.machine_id)
+                except Exception:
+                    brief = ""
+                # Context for a machine-specific greeting ("PUMP-2 la enna problem?").
+                machine = (f" The operator scanned the QR for {self.state.machine_id}; that is "
+                           f"the machine. Facts: {brief or self.state.machine_id}. Ask what is "
+                           "wrong with it by name; do not read these facts out unless asked.")
+            lang = LANGUAGES[normalise_language(self.state.language)]["name"]
+            msg = ("[SYSTEM] The operator just connected. Greet them in one short sentence in "
+                   f"{lang} and ask which machine has a problem.{machine}")
         self.resumed = True
-        await self._send_to_model(msg)
+        await self.send_to_model(msg)
 
-    async def _send_to_model(self, text: str) -> None:
+    async def send_to_model(self, text: str) -> None:
         if self._live is not None:
-            with contextlib.suppress(Exception):
+            log.debug("to_model text", extra={"fields": {"session_id": self.sid,
+                                                          "text": text[:120]}})
+            try:
                 await self._live.send_text(text)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("send to model failed: %s", describe_live_error(exc))
 
-    async def detach(self) -> None:
-        """Client dropped: keep the call for a short grace period so it can resume."""
-        if self._closing or self.state.ended:
-            return
-        self._closing = True
-        await self._cancel_tasks()
-        slot = self.c.calls.get(self.sid)
-        if slot:
-            slot.controller, slot.detached_at = None, time.time()
-        await self._persist()
-        asyncio.get_running_loop().call_later(
-            RESUME_GRACE_S, lambda: asyncio.ensure_future(self._expire_if_detached()))
-
-    async def _expire_if_detached(self) -> None:
-        slot = self.c.calls.get(self.sid)
-        if slot and slot.controller is None and not self.state.ended:
-            await self._finalize("disconnected")
+    async def wait_ready(self, timeout: float = 5.0) -> bool:
+        try:
+            await asyncio.wait_for(self._ready.wait(), timeout)
+            return True
+        except asyncio.TimeoutError:
+            return False
 
     async def end(self, reason: str = "operator_ended") -> None:
-        if self._closing and self.state.ended:
+        if self.ended:
             return
         self._closing = True
-        await self._cancel_tasks()
-        await self._finalize(reason)
-
-    async def _cancel_tasks(self) -> None:
+        self.ended = True
         me = asyncio.current_task()
         tasks = [t for t in self._tasks if t is not me]
         for t in tasks:
@@ -246,61 +235,44 @@ class CallController:
         for t in tasks:
             with contextlib.suppress(asyncio.CancelledError, Exception):
                 await t
-
-    def _outcome(self) -> str:
-        s = self.state
-        if s.wo_id and s.notify_result and s.notify_result.get("status") == "sent":
-            return "completed"
-        if s.wo_id:
-            return "completed_partial"
-        if s.escalations:
-            return "escalated"
-        if s.last_retrieval_status == "no_verified_fix":
-            return "no_verified_fix"
-        return "abandoned"
-
-    async def _finalize(self, reason: str) -> None:
-        s = self.state
-        if s.ended:
-            return
-        s.ended = True
-        s.outcome = self._outcome()
-        self.c.calls.pop(self.sid, None)
-        await self._persist()
-        await self._emit("call_ended", reason=reason, outcome=s.outcome, wo_id=s.wo_id)
-        log_event("call_ended", session_id=self.sid, outcome=s.outcome, reason=reason,
-                  duration_s=round(time.time() - s.started_at, 1),
-                  ttfa_ms=s.latencies_ms[-1] if s.latencies_ms else None,
-                  escalations=len(s.escalations), tokens_in=s.tokens_in, tokens_out=s.tokens_out)
+        CALLS.pop(self.sid, None)
+        if reason == "disconnected" and self.resumption_handle:
+            RESUME[self.sid] = (self.resumption_handle, time.time())
+        await self._emit("call_ended", reason=reason, outcome=self.state.outcome,
+                         wo_id=self.state.last_wo_id,
+                         duration_s=round(time.time() - self.started_at, 1))
+        service.event(event="call_end", session_id=self.sid, machine_id=self.state.machine_id,
+                      outcome=self.state.outcome, tokens_in=self.tokens_in,
+                      tokens_out=self.tokens_out, hazard=self.state.hazard_active,
+                      language=self.state.language, channel=self.channel)
 
     async def _cap_timer(self) -> None:
-        remaining = max(0.5, self._cap - (time.time() - self.state.started_at))
-        lead = min(30.0, remaining / 2)
-        await asyncio.sleep(remaining - lead)
-        await self._send_to_model(f"[SYSTEM] About {int(lead)} seconds remain in this call. Wrap "
-                                  "up and summarise what was done.")
+        cap = max(1.0, float(settings.max_session_seconds))
+        lead = min(30.0, cap / 2)
+        await asyncio.sleep(cap - lead)
+        await self.send_to_model(f"[SYSTEM] About {int(lead)} seconds remain in this call. "
+                                 "Wrap up and summarise what was done.")
         await asyncio.sleep(lead)
         await self._emit("error", code="session_cap", message="Call time limit reached.")
         await self.end("session_cap")
 
     async def _ticker(self) -> None:
-        """Show 'thinking' when the operator has stopped and the agent has not started."""
         while True:
             await asyncio.sleep(0.2)
-            if self._pending_response and self._ui_state == "listening":
-                last = max(self._last_voice, self._last_input_text)
+            if self._pending_response and self.ui_state == "listening":
+                last = max(self._last_voice, self._last_input)
                 if last and time.monotonic() - last > 0.7:
                     await self._set_state("thinking")
 
-    # ------------------------------------------------------------------ from the browser
+    # ------------------------------------------------------------------ browser -> server
     async def on_client_audio(self, pcm: bytes) -> None:
         if self._closing:
             return
         if rms(pcm) > VOICE_RMS:
             self._last_voice = time.monotonic()
             self._pending_response = True
-            self.state.on_user_input()
         if self._ready.is_set() and self._live is not None:
+            log.debug("to_model audio", extra={"fields": {"bytes": len(pcm)}})
             with contextlib.suppress(Exception):
                 await self._live.send_audio(pcm)
 
@@ -311,43 +283,58 @@ class CallController:
         elif kind == "confirm":
             await self._button_confirm()
         elif kind == "correct":
-            await self._send_to_model(
+            await self.send_to_model(
                 "[OPERATOR TAPPED CORRECT] The operator wants to change the work order. Ask what "
-                "to change, call draft_work_order with the corrections and read it back again.")
+                "to change, call correct_work_order with their words and read it back again.")
         elif kind == "hazard_ack":
-            log_event("hazard_ack", session_id=self.sid)
-        elif kind == "text" and self._chat_enabled:
-            text = str(msg.get("text", ""))[:500]
-            if text.strip():
-                self._last_input_text = time.monotonic()
+            bus.publish("hazard_ack", self.sid)
+        elif kind == "language":
+            self.state.language = normalise_language(msg.get("language"))
+            await self.send_to_model(f"[SYSTEM] The operator switched the app language to "
+                                     f"{self.state.language}. Reply in that language now.")
+        elif kind == "text" and settings.chat_enabled:
+            text = str(msg.get("text", ""))[:500].strip()
+            if text:
+                self._last_input = time.monotonic()
                 self._pending_response = True
-                self.state.on_user_input()
                 await self._on_user_text(text, whole=True)
-                await self._send_to_model(text)
+                verdict = (scope.classify(text, machine_id=None)
+                           if not self.state.hazard_active else "in_scope")
+                if verdict != "in_scope":
+                    # Typed text never reaches the model when it is out of scope.
+                    await self._scope_block(verdict, text)
+                    await self.send_to_model(
+                        f"[SYSTEM] Scope check: the operator typed something {verdict.replace('_', ' ')}"
+                        f" (not shown to you). Do not answer it. Say exactly, in their language: "
+                        f"{scope.reply(self.state.language)}")
+                else:
+                    await self.send_to_model(text)
 
     async def _button_confirm(self) -> None:
-        d = self.state.draft
-        if d is None:
+        digest = self.state.draft_digest
+        if not digest:
+            await self._send_json({"type": "notice", "code": "no_draft"})
             return
         try:
-            self.router.confirm_by_button(d.digest)
+            res = await self.router.commit(digest, via="button")
         except GateRejection as rej:
-            await self._send_json({"type": "notice", "code": rej.code})
+            await self._send_json({"type": "notice", "code": rej.code,
+                                   "message": rej.instruction})
             return
-        await self._emit("readback_confirmed", via="button")
-        await self._send_to_model(
-            "[OPERATOR TAPPED YES] The operator confirmed the read-back on the screen. It is "
-            "confirmed. Now call create_work_order, then reserve_spare if the draft has a spare, "
-            "then notify_technician, and tell the result in one sentence.")
+        lang = LANGUAGES[normalise_language(self.state.language)]["name"]
+        await self.send_to_model(
+            "[OPERATOR TAPPED YES] The operator confirmed on screen and the work order is "
+            "already filed. Do not call confirm_and_commit. Tell the operator the result in one "
+            f"short sentence in {lang} (translate these facts, do not read them word for word): "
+            f"{res['reply']}")
 
-    # ------------------------------------------------------------------ from the model
-    async def _on_event(self, ev) -> None:
+    # ------------------------------------------------------------------ model -> server
+    async def _on_event(self, ev: Any) -> None:
         if isinstance(ev, AudioOut):
             await self._on_audio(ev.data)
         elif isinstance(ev, InputText):
-            self._last_input_text = time.monotonic()
+            self._last_input = time.monotonic()
             self._pending_response = True
-            self.state.on_user_input()
             await self._on_user_text(ev.text)
         elif isinstance(ev, OutputText):
             await self._model_started()
@@ -358,106 +345,144 @@ class CallController:
             self._spawn(self._run_tool(ev))
         elif isinstance(ev, Interrupted):
             self._turn_audio = False
-            await self._send_json({"type": "interrupted"})
+            await self._emit("interrupted")
             await self._set_state("listening")
         elif isinstance(ev, TurnComplete):
             await self._on_turn_complete()
         elif isinstance(ev, ResumptionHandle):
-            self.state.resumption_handle = ev.handle
+            self.resumption_handle = ev.handle
         elif isinstance(ev, Usage):
-            self.state.tokens_in = max(self.state.tokens_in, ev.tokens_in)
-            self.state.tokens_out = max(self.state.tokens_out, ev.tokens_out)
+            self.tokens_in = max(self.tokens_in, ev.tokens_in)
+            self.tokens_out = max(self.tokens_out, ev.tokens_out)
         elif isinstance(ev, GoAway):
-            log_event("live_goaway", session_id=self.sid, seconds=ev.seconds)
+            log.info("live go_away for %s", self.sid)
 
     async def _on_audio(self, data: bytes) -> None:
         await self._model_started()
         if not self._turn_audio:
             self._turn_audio = True
-            ref = self._last_voice or self._last_input_text
+            ref = self._last_voice or self._last_input
             if ref:
                 ttfa = int((time.monotonic() - ref) * 1000)
-                self.state.latencies_ms.append(ttfa)
+                self.last_latency_ms = ttfa
                 await self._emit("latency", ttfa_ms=ttfa)
+                service.event(event="first_audio", session_id=self.sid, latency_ms=ttfa,
+                              language=self.state.language, channel=self.channel)
             await self._set_state("speaking")
         with contextlib.suppress(Exception):
             await self._send_bytes(data)
 
     async def _model_started(self) -> None:
-        """First sign of the model responding: close out the operator's utterance."""
         self._pending_response = False
-        if self._user_buf:
-            if is_garbled(self._user_buf):
-                self.state.bad_turns += 1
-                if self.state.bad_turns >= self._limit:
-                    await self._handoff()
-            self._user_buf = ""
         self._user_open = False
+        self._user_buf = ""
+        self._scope_flagged = False
 
     async def _on_turn_complete(self) -> None:
         await self._model_started()
-        self.state.on_model_turn_complete()
+        # The read-back now counts as spoken: only replies AFTER this confirm.
+        if self.state.readback_pending:
+            spoken = await asyncio.to_thread(service.mark_readback_spoken, self.sid)
+            self.state.readback_pending = not spoken and self.state.readback_pending
+            if spoken:
+                await self._emit("readback_spoken", digest=self.state.draft_digest)
         self._turn_audio = False
         self._agent_open = False
-        await self._send_json({"type": "turn_end"})
+        await self._emit("turn_end")
         await self._set_state("listening")
-        await self._persist()
 
     # ------------------------------------------------------------------ transcript + hazards
     async def _on_user_text(self, text: str, whole: bool = False) -> None:
         if not text:
             return
-        if self._user_open and not whole:
-            self.state.transcript[-1]["text"] += text
-        else:
-            self.state.transcript.append({"role": "user", "text": text, "at": now_iso()})
-        self._user_open = not whole
+        self._user_buf = (self._user_buf + " " + text) if not whole else text
         self._agent_open = False
-        self._user_buf += text
-        await self._emit("caption", role="user", text=text)
+        self.last_caption = f"Operator: {text}"
+        await self._emit("caption", role="user", text=text, whole=whole)
+        await asyncio.to_thread(_persist_line, self.sid, "user", text)
+        # Any operator words after a spoken read-back are the reply.
+        await asyncio.to_thread(service.mark_operator_input, self.sid)
         hazards = detect_hazards(self._user_buf[-240:])
         if hazards and not self.state.hazard_active:
-            await self._trigger_hazard(hazards)
+            await self._trigger_hazard(hazards, self._user_buf[-240:])
+            return
+        # Spoken words reach the model directly, so for speech the server can only
+        # correct it: once per turn, after enough words to judge.
+        if not whole and not self._scope_flagged and not self.state.hazard_active:
+            buf = self._user_buf[-300:]
+            verdict = scope.classify(buf)
+            if verdict == "prompt_injection" or (verdict == "out_of_scope"
+                                                 and len(buf.split()) >= 5):
+                self._scope_flagged = True
+                await self._scope_block(verdict, buf)
+                await self.send_to_model(
+                    f"[SYSTEM] Scope check: the operator's last words look {verdict.replace('_', ' ')}. "
+                    "If they are not about this plant's machines, do not answer; say in one sentence "
+                    "that you only help with this plant's machines and ask which machine has a "
+                    "problem. If they are about a machine, help normally.")
+
+    async def _scope_block(self, verdict: str, text: str) -> None:
+        await asyncio.to_thread(service.log_gate_block, verdict, session_id=self.sid,
+                                machine_id=self.state.machine_id, transcript=text[:300],
+                                language=self.state.language, channel=self.channel)
+        await self._emit("action", tool="scope", status="rejected",
+                         detail="Off-topic blocked" if verdict == "out_of_scope"
+                         else "Rule change blocked")
 
     async def _on_agent_text(self, text: str) -> None:
         if not text:
             return
-        if self._agent_open:
-            self.state.transcript[-1]["text"] += text
-        else:
-            self.state.transcript.append({"role": "agent", "text": text, "at": now_iso()})
+        self.last_caption = f"Agent: {text}"
         self._agent_open = True
         await self._emit("caption", role="agent", text=text)
+        await asyncio.to_thread(_persist_line, self.sid, "agent", text)
 
-    async def _trigger_hazard(self, hazards: list[str]) -> None:
-        s = self.state
-        s.hazard_active = True
-        s.hazards = sorted(set(s.hazards) | set(hazards))
-        # Pending read-back and its confirmation are void: nothing may be filed on a hazard.
-        s.confirmed = False
-        await self._emit("hazard", active=True, hazards=hazards)
-        log_event("hazard_detected", session_id=self.sid, hazards=hazards)
-        res = await self.router.escalate(f"Hazard reported by operator: {', '.join(hazards)}",
-                                         "critical", dedupe="hazard")
-        reached = "been informed" if res["notified"] else "NOT yet been reached"
-        await self._send_to_model(
-            f"[SYSTEM ALERT] Hazard detected: {', '.join(hazards)}. Escalation {res['ticket']} is "
-            f"open and the supervisor has {reached}. Right now, tell the operator in one short "
-            "sentence to stop the machine safely and step away. Give no repair, electrical or "
-            "hot-oil steps.")
-        await self._persist()
+    async def _trigger_hazard(self, hazards: list[str], transcript: str) -> None:
+        self.state.hazard_active = True
+        self.state.outcome = "escalated"
+        reasons = [f"Hazard reported: {', '.join(hazards)}"]
+        esc = await asyncio.to_thread(service.latch_session_hazard, self.sid, reasons,
+                                      transcript, self.state.machine_id)
+        service.event(event="escalate", session_id=self.sid, machine_id=self.state.machine_id,
+                      outcome="escalated", hazard=True, transcript=transcript,
+                      language=self.state.language, channel=self.channel)
+        ticket = (esc or {}).get("id")
+        await self._emit("hazard", active=True, hazards=hazards, escalation=ticket,
+                         message=HAZARD_LINES.get(self.state.language, HAZARD_LINES["en"]))
+        await self._emit("escalation_status", ticket=ticket, reasons=reasons,
+                         severity="critical", notified=True)
+        await self.send_to_model(
+            f"[SYSTEM ALERT] Hazard detected: {', '.join(hazards)}. Escalation #{ticket} is open "
+            "and the supervisor has been alerted. Right now tell the operator in ONE short "
+            "sentence in their language to stop the machine safely and step away. Give no "
+            "repair, electrical or hot-oil steps. Do not file anything.")
 
     async def _handoff(self) -> None:
         await self._emit("handoff", reason="unintelligible")
-        await self._send_to_model("[SYSTEM] The operator could not be understood twice. Offer to "
-                                  "connect the supervisor now.")
 
     async def _run_tool(self, ev: ToolCall) -> None:
-        t0 = time.monotonic()
+        started = time.monotonic()
         result = await self.router.dispatch(ev.name, ev.args)
-        log_event("tool_call", session_id=self.sid, tool=ev.name,
-                  ok="error" not in result, ms=int((time.monotonic() - t0) * 1000))
+        log.info("tool_call", extra={"fields": {
+            "session_id": self.sid, "tool": ev.name, "ok": "error" not in result,
+            "code": result.get("error"), "ms": int((time.monotonic() - started) * 1000)}})
         if self._live is not None:
-            with contextlib.suppress(Exception):
-                await self._live.send_tool_response(ev.id, ev.name, result)
-        await self._persist()
+            try:
+                await self._live.send_tool_response(ev.id, ev.name, _jsonable(result))
+            except Exception as exc:  # noqa: BLE001
+                log.warning("tool response failed: %s", describe_live_error(exc))
+
+
+def _jsonable(value: Any) -> Any:
+    """Tool responses must be plain JSON: drop None, stringify the rest."""
+    if isinstance(value, dict):
+        return {str(k): _jsonable(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list | tuple):
+        return [_jsonable(v) for v in value if v is not None]
+    if isinstance(value, str | int | float | bool):
+        return value
+    return str(value)
+
+
+def live_calls() -> list[dict]:
+    return [c.summary() for c in list(CALLS.values())]

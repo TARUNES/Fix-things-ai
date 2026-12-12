@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0a0c" />
+  <title>ShopFloor Voice · Supervisor console</title>
+  <link rel="stylesheet" href="/static/style.css?v=6" />
+  <link rel="stylesheet" href="/static/console.css?v=6" />
+</head>
+<body class="con">
+  <a class="skip" href="#main">Skip</a>
+  <div class="frame">
+    <div id="alarmBar" class="alarm hidden" role="alert" aria-live="assertive">
+      <span class="alarm-dot" aria-hidden="true"></span>
+      <span id="alarmText">Hazard</span>
+      <button id="alarmView" class="btn sm ghost-light" type="button">View</button>
+      <button id="alarmAck" class="btn sm primary" type="button">Acknowledge</button>
+    </div>
+    <header class="bar">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="currentColor" stroke="none"/></svg>
+        <strong>ShopFloor</strong>
+      </div>
+      <nav class="top-tabs" aria-label="Views">
+        <button class="top-tab active" type="button" data-tab="overview">Overview</button>
+        <button class="top-tab" type="button" data-tab="live">Live</button>
+        <button class="top-tab" type="button" data-tab="calls">Calls</button>
+      </nav>
+      <div class="bar-right">
+        <span id="streamPill" class="pill">Stream</span>
+        <button id="presentBtn" class="btn sm" type="button">Present</button>
+        <a class="btn sm primary" href="/qr/sheet" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/></svg>QR</a>
+        <a class="icon-btn" href="/" aria-label="Operator screen" title="Operator">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a>
+      </div>
+    </header>
+    <div class="shell">
+      <nav class="rail" aria-label="Sections">
+        <button class="nav-item active" type="button" data-tab="overview" title="Overview" aria-label="Overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>
+        <button class="nav-item" type="button" data-tab="live" title="Live" aria-label="Live calls">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0"/></svg>
+          <span class="badge" id="navLive"></span></button>
+        <button class="nav-item" type="button" data-tab="floor" title="Floor" aria-label="Floor">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V10l4 3V10l4 3V6h6v14"/></svg></button>
+        <button class="nav-item" type="button" data-tab="calls" title="Calls" aria-label="Calls">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></button>
+        <button class="nav-item" type="button" data-tab="approvals" title="Approvals" aria-label="Approvals">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>
+          <span class="badge" id="navApprovals"></span></button>
+        <button class="nav-item" type="button" data-tab="alerts" title="Alerts" aria-label="Alerts">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>
+          <span class="badge hot" id="navAlerts"></span></button>
+        <button class="nav-item" type="button" data-tab="safety" title="Safety" aria-label="Safety">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg></button>
+        <button class="nav-item" type="button" data-tab="gaps" title="Gaps" aria-label="Knowledge gaps">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4M11 8v3M11 14v.5"/></svg>
+          <span class="badge" id="navGaps"></span></button>
+        <button class="nav-item" type="button" data-tab="stock" title="Stock" aria-label="Stock">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></button>
+        <button class="nav-item" type="button" data-tab="docs" title="Docs" aria-label="Documents">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg></button>
+        <button class="nav-item" type="button" data-tab="eval" title="Eval" aria-label="Evaluation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+        <span class="rail-gap"></span>
+        <button class="nav-item" type="button" data-tab="start" title="Start" aria-label="Start here">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16v.5"/></svg></button>
+      </nav>
+      <main id="main" class="main is-ov" tabindex="-1">
+        <!-- OVERVIEW: fixed to the viewport -->
+        <section id="tab-overview" class="tab" aria-labelledby="h-overview">
+          <div class="ov">
+            <div class="ov-col">
+              <div class="hero">
+                <h1 id="h-overview">Overview</h1>
+                <span id="plantName" class="hero-sub">Plant</span>
+                <span id="onlinePill" class="pill on">Online</span>
+              </div>
+              <article class="card attention">
+                <header class="card-head"><h2><span class="dot" id="attnDot"></span>Attention</h2>
+                  <span class="head-r"><span class="muted sm num" id="attnCount"></span>
+                  <button class="info-btn" type="button" data-info="attention" aria-label="Definition">&#9432;</button></span></header>
+                <p id="attnAlert" class="alert-line hidden"></p>
+                <div id="attnGrid" class="tile-grid" aria-label="Machines"></div>
+                <button id="attnAck" class="btn sm wide" type="button" disabled>Acknowledge</button>
+              </article>
+              <article class="card impact">
+                <header class="card-head"><h2>Impact</h2>
+                  <button class="info-btn" type="button" data-info="impact" aria-label="Definition">&#9432;</button></header>
+                <div id="impactStrip" class="impact-strip">
+                  <div><span>Downtime</span><b id="impactDown">&mdash;</b></div>
+                  <div><span id="impactCostLabel">Cost estimate</span><b id="impactCost">&mdash;</b></div>
+                  <div><span>Voice share</span><b id="impactVoice">&mdash;</b></div>
+                  <div><span>Fixes captured</span><b id="impactFixes">&mdash;</b></div>
+                </div>
+              </article>
+            </div>
+            <article class="card ov-center" aria-label="Floor map">
+              <header class="card-head"><h2>Floor</h2>
+                <button class="info-btn" type="button" data-info="floor" aria-label="Definition">&#9432;</button></header>
+              <div class="iso-stage"><div class="iso-wrap"><div id="isoFloor" class="iso"></div></div></div>
+              <ul class="legend">
+                <li><i class="lg running"></i>Running</li><li><i class="lg open-job"></i>Job</li>
+                <li><i class="lg down"></i>Down</li><li><i class="lg hazard"></i>Hazard</li>
+              </ul>
+            </article>
+            <div class="ov-col">
+              <article class="card">
+                <header class="card-head"><h2>Repair time</h2>
+                  <button class="info-btn" type="button" data-info="mttr" aria-label="Definition">&#9432;</button></header>
+                <div class="gauge">
+                  <svg viewBox="0 0 200 120" aria-hidden="true">
+                    <defs><linearGradient id="gaugeGrad" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".6" stop-color="#38bdf8"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs>
+                    <path class="g-track" d="M20 110 A80 80 0 0 1 180 110"/>
+                    <path id="gaugeArc" class="g-fill" d="M20 110 A80 80 0 0 1 180 110"/>
+                  </svg>
+                  <div class="gauge-val"><strong id="kMttr">&mdash;</strong><span id="kMttrUnit">MTTR</span></div>
+                </div>
+                <div id="mttrSpark" class="spark-line" role="img" aria-label="MTTR, 14 days"></div>
+                <div class="kv"><span>Downtime</span><b id="kDowntime">&mdash;</b></div>
+              </article>
+              <article class="card">
+                <header class="card-head"><h2>At machine</h2>
+                  <button class="info-btn" type="button" data-info="at_machine" aria-label="Definition">&#9432;</button></header>
+                <div class="fill-row">
+                  <div class="side"><span>Cited</span><b id="kCited">&mdash;</b></div>
+                  <div class="tank" aria-hidden="true"><div id="tankFill" class="tank-fill"></div><strong id="kAtMachine">&mdash;</strong></div>
+                  <div class="side"><span>Repeat</span><b id="kRepeat">&mdash;</b></div>
+                </div>
+                <p class="note hide-compact" id="kOpenNote">0 open</p>
+              </article>
+              <article class="card stats">
+                <header class="card-head"><h2>Voice</h2>
+                  <button class="info-btn" type="button" data-info="sessions" aria-label="Definition">&#9432;</button></header>
+                <div class="kv"><span>Sessions/shift</span><b id="kShift">&mdash;</b></div>
+                <div class="kv"><span>Reply p50</span><b id="kReply">&mdash;</b></div>
+                <div class="kv"><span>First voice</span><b id="kAudio">&mdash;</b></div>
+                <div class="kv"><span>Cost/call</span><b id="kCost">&mdash;</b></div>
+              </article>
+            </div>
+          </div>
+          <div class="ov-bottom">
+            <article class="card"><header class="card-head"><h2>14 days</h2>
+              <span class="head-r"><span class="legend inline"><i class="lg s1"></i>Calls <i class="lg s2"></i>WOs <i class="lg s3"></i>Alerts</span>
+              <span id="trendTotals" class="muted sm num"></span>
+              <button class="info-btn" type="button" data-info="trend" aria-label="Definition">&#9432;</button></span></header>
+              <div id="trendChart" class="trend" role="img" aria-label="Calls, work orders and alerts per day"></div></article>
+            <article class="card"><header class="card-head"><h2>Downtime by line</h2>
+              <button class="info-btn" type="button" data-info="lines" aria-label="Definition">&#9432;</button></header>
+              <div id="lineBars" class="bars"></div></article>
+            <article class="card"><header class="card-head"><h2>Languages</h2>
+              <button class="info-btn" type="button" data-info="languages" aria-label="Definition">&#9432;</button></header>
+              <div id="langMix" class="bars"></div></article>
+            <article class="card"><header class="card-head"><h2>Top faults</h2>
+              <button class="info-btn" type="button" data-info="faults" aria-label="Definition">&#9432;</button></header>
+              <div id="topFaults" class="bars"></div>
+              <div class="now-row">
+                <span>Live <b id="nowLive">0</b></span><span>Open <b id="nowOpen">0</b></span>
+                <span>Alerts <b id="nowEsc">0</b></span><span>Approve <b id="nowApprovals">0</b></span>
+                <span>Gaps <b id="nowGaps">0</b></span>
+              </div></article>
+          </div>
+        </section>
+        <!-- LIVE -->
+        <section id="tab-live" class="tab hidden" aria-labelledby="h-live">
+          <h1 id="h-live" class="page-title">Live</h1>
+          <div class="split">
+            <div id="liveCalls" class="stack"></div>
+            <article class="card"><header class="card-head"><h2>Feed</h2></header>
+              <ol id="liveFeed" class="feed" aria-live="polite"></ol></article>
+          </div>
+        </section>
+        <!-- FLOOR -->
+        <section id="tab-floor" class="tab hidden" aria-labelledby="h-floor">
+          <h1 id="h-floor" class="page-title">Floor</h1>
+          <div id="floorGrid" class="lanes"></div>
+        </section>
+        <!-- CALLS -->
+        <section id="tab-calls" class="tab hidden" aria-labelledby="h-calls">
+          <h1 id="h-calls" class="page-title">Calls
+            <span class="chips" id="callFilters" role="group" aria-label="Filter">
+              <button class="chip active" type="button" data-filter="all">All</button>
+              <button class="chip" type="button" data-filter="filed">Filed</button>
+              <button class="chip" type="button" data-filter="refused">Refused</button>
+              <button class="chip" type="button" data-filter="escalated">Escalated</button>
+            </span></h1>
+          <article class="card flush"><table class="table">
+            <thead><tr><th>Time</th><th>Machine</th><th>Language</th><th>Outcome</th><th class="r">Reply</th><th>Sources</th></tr></thead>
+            <tbody id="callsList"></tbody></table></article>
+        </section>
+        <!-- APPROVALS -->
+        <section id="tab-approvals" class="tab hidden" aria-labelledby="h-approvals">
+          <h1 id="h-approvals" class="page-title">Approvals <span class="keys"><kbd>J</kbd><kbd>K</kbd><kbd>A</kbd><kbd>R</kbd></span></h1>
+          <div id="approvalsList" class="stack" role="listbox" aria-label="Pending fixes"></div>
+        </section>
+        <!-- ALERTS -->
+        <section id="tab-alerts" class="tab hidden" aria-labelledby="h-alerts">
+          <h1 id="h-alerts" class="page-title">Alerts</h1>
+          <div id="alertStrip" class="strip"></div>
+          <div id="escalationsList" class="stack"></div>
+        </section>
+        <!-- SAFETY -->
+        <section id="tab-safety" class="tab hidden" aria-labelledby="h-safety">
+          <h1 id="h-safety" class="page-title">Safety</h1>
+          <div id="safetyBody" class="safety"></div>
+        </section>
+        <!-- GAPS -->
+        <section id="tab-gaps" class="tab hidden" aria-labelledby="h-gaps">
+          <h1 id="h-gaps" class="page-title">Gaps</h1>
+          <div id="gapsList" class="stack"></div>
+        </section>
+        <!-- STOCK -->
+        <section id="tab-stock" class="tab hidden" aria-labelledby="h-stock">
+          <h1 id="h-stock" class="page-title">Stock</h1>
+          <div class="split">
+            <article class="card flush"><table class="table"><thead><tr><th>SKU</th><th>Part</th><th class="r">Stock</th><th class="r">Used 30d</th><th class="r">Reserved</th><th class="r" title="Days the free stock lasts at the last 30 days of use">Cover</th><th>Rack</th><th></th></tr></thead>
+              <tbody id="stockBody"></tbody></table></article>
+            <article class="card"><header class="card-head"><h2>Messages</h2></header>
+              <ol id="msgList" class="feed"></ol></article>
+          </div>
+        </section>
+        <!-- DOCS -->
+        <section id="tab-docs" class="tab hidden" aria-labelledby="h-docs">
+          <h1 id="h-docs" class="page-title">Docs</h1>
+          <div id="docCounts" class="strip"></div>
+          <article class="card">
+            <header class="card-head"><h2>Maker manuals</h2>
+              <span id="manualsState" class="st"></span></header>
+            <div id="manualsGrid" class="manual-grid"></div>
+          </article>
+          <form id="uploadForm" class="card upload">
+            <label>File<input id="docFile" type="file" required /></label>
+            <label>Type<select id="docKind">
+              <option value="auto">Auto</option><option value="manual">Manual PDF</option>
+              <option value="ticket">Tickets CSV/JSON</option><option value="chat">WhatsApp chat</option>
+            </select></label>
+            <label>Family<input id="docMachineType" placeholder="CNC" /></label>
+            <label>Machine<input id="docMachineId" placeholder="CNC-3" /></label>
+            <button class="btn primary" type="submit">Upload</button>
+          </form>
+          <p id="uploadStatus" class="status-line" aria-live="polite"></p>
+          <div id="docsList" class="stack"></div>
+        </section>
+        <!-- EVAL -->
+        <section id="tab-eval" class="tab hidden" aria-labelledby="h-eval">
+          <h1 id="h-eval" class="page-title">Eval
+            <span class="chips"><button id="evalBtn" class="btn sm primary" type="button">Run</button>
+            <button id="offscriptBtn" class="btn sm" type="button">Off-script</button></span>
+            <span id="evalStamp" class="muted sm"></span></h1>
+          <div id="evalResults" class="stack"></div>
+          <div id="offscriptResults" class="stack"></div>
+        </section>
+        <!-- START -->
+        <section id="tab-start" class="tab hidden" aria-labelledby="h-start">
+          <h1 id="h-start" class="page-title">Start
+            <button id="preflightBtn" class="btn sm" type="button">Check</button></h1>
+          <div class="split">
+            <article class="card"><header class="card-head"><h2>Preflight</h2><span id="preflightState" class="st"></span></header>
+              <ul id="preflightList" class="checks"></ul>
+              <ul id="browserChecks" class="checks"></ul>
+              <button id="micBtn" class="btn sm" type="button">Test mic</button>
+              <span id="micStatus" class="status-line"></span></article>
+            <article class="card"><header class="card-head"><h2>Phone QR</h2></header>
+              <label class="field">Base URL<input id="qrBase" placeholder="https://host" autocomplete="off" /></label>
+              <a id="qrLink" class="btn sm primary" href="/qr/sheet" target="_blank" rel="noopener">Open QR sheet</a>
+              <span id="qrNote" class="status-line"></span></article>
+          </div>
+          <div class="grid-cards four">
+            <article class="card step"><span class="num">1</span><h2>QR</h2>
+              <a class="btn sm" href="/qr/sheet" target="_blank" rel="noopener">Print</a>
+              <span id="setupMachineStatus" class="status-line"></span></article>
+            <article class="card step"><span class="num">2</span><h2>Docs</h2>
+              <button class="btn sm" type="button" data-goto="docs">Upload</button>
+              <span id="setupDocsStatus" class="status-line"></span></article>
+            <article class="card step"><span class="num">3</span><h2>Eval</h2>
+              <button class="btn sm" type="button" data-goto="eval">Run</button>
+              <span id="setupEvalStatus" class="status-line"></span></article>
+            <article class="card step"><span class="num">4</span><h2>Call</h2>
+              <a class="btn sm" href="/">Open</a>
+              <span id="setupCallStatus" class="status-line"></span></article>
+          </div>
+          <article class="card rules"><header class="card-head"><h2>Rules</h2></header>
+            <ul>
+              <li>No source &rarr; no fix</li>
+              <li>No spoken read-back + reply &rarr; no write</li>
+              <li>Hazard &rarr; session locked</li>
+              <li>Correction &rarr; new read-back</li>
+              <li>New fix &rarr; approval first</li>
+            </ul></article>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="mvModal" class="mv-modal hidden" role="dialog" aria-modal="true" aria-labelledby="mvTitle">
+    <div class="mv-panel">
+      <header class="mv-head">
+        <div class="mv-titles"><h2 id="mvTitle">Manual</h2><p id="mvMeta" class="muted sm"></p></div>
+        <form id="mvSearch" class="mv-search" role="search">
+          <input id="mvQuery" autocomplete="off" placeholder="Search this manual" aria-label="Search this manual" />
+        </form>
+        <a id="mvSource" class="btn sm" href="#" target="_blank" rel="noopener noreferrer">Source</a>
+        <button id="mvClose" class="icon-btn" type="button" aria-label="Close manual">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="mv-body">
+        <aside class="mv-side">
+          <h3>Guides</h3><ol id="mvGuides" class="mv-guides"></ol>
+          <h3 id="mvResultsHead" class="hidden">Results</h3><ol id="mvResults" class="mv-guides"></ol>
+          <h3>FAQ</h3><div id="mvFaq" class="mv-faq"></div>
+          <div id="mvLinks" class="mv-links"></div>
+        </aside>
+        <div id="mvStage" class="mv-stage">
+          <div class="mv-pagewrap"><img id="mvImg" alt="Manual page" /><span id="mvMarks" class="marks"></span></div>
+          <p id="mvMissing" class="empty hidden">Not downloaded. Run: python -m app.manuals fetch</p>
+        </div>
+      </div>
+      <footer class="mv-foot">
+        <button id="mvPrev" class="btn sm" type="button">Prev</button>
+        <span id="mvLabel" class="st">p.</span>
+        <button id="mvNext" class="btn sm" type="button">Next</button>
+        <label class="mv-jump">Page <input id="mvJump" type="number" min="1" inputmode="numeric" aria-label="Go to PDF page" /></label>
+        <span id="mvCaption" class="muted sm"></span>
+      </footer>
+    </div>
+  </div>
+  <div id="infoPop" class="info-pop hidden" role="tooltip"></div>
+  <div id="presentBar" class="present-bar hidden" role="dialog" aria-label="Presenter">
+    <span id="presentStep" class="present-step num">1/8</span>
+    <span id="presentCaption" class="present-caption"></span>
+    <button id="presentPrev" class="btn sm" type="button">Prev</button>
+    <button id="presentNext" class="btn sm primary" type="button">Next</button>
+    <button id="presentClose" class="btn sm" type="button">Close</button>
+  </div>
+  <aside id="drawer" class="drawer hidden" aria-label="Detail">
+    <header class="card-head"><h2 id="drawerTitle">Call</h2>
+      <button id="drawerClose" class="icon-btn" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+  <script src="/static/console.js?v=6"></script>
+  <script src="/static/present.js?v=6"></script>
+</body>
+</html>

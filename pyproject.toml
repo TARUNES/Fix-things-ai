@@ -1,53 +1,28 @@
 [project]
-name = "fixthings"
-version = "0.1.0"
-description = "FixThings: Tanglish voice agent for factory machine operators"
-requires-python = ">=3.12"
-dependencies = [
-  "fastapi>=0.115",
-  "uvicorn[standard]>=0.30",
-  "pydantic>=2.8",
-  "pydantic-settings>=2.4",
-  "httpx>=0.27",
-  "python-multipart>=0.0.9",
-  "google-genai>=1.20",
-  "google-cloud-firestore>=2.19",
-  "google-cloud-storage>=2.18",
-  "pypdf>=4.3",
-  "rapidfuzz>=3.9",
-  "segno>=1.6",
-]
-
-[project.optional-dependencies]
-dev = [
-  "pytest>=8.3",
-  "pytest-asyncio>=0.24",
-  "pytest-timeout>=2.3",
-  "ruff>=0.6",
-  "reportlab>=4.2",
-]
-
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
-
-[tool.setuptools.packages.find]
-include = ["app*"]
+name = "shopfloor-voice"
+version = "3.0.0"
+description = "Voice-first factory maintenance agent: six languages, grounded fixes, gated writes"
+requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
-asyncio_mode = "auto"
-timeout = 40
 testpaths = ["tests"]
-filterwarnings = ["ignore::DeprecationWarning"]
+filterwarnings = [
+  "ignore::DeprecationWarning",
+  "ignore::PendingDeprecationWarning",
+]
 
 [tool.ruff]
 line-length = 110
-target-version = "py312"
+target-version = "py310"
+extend-exclude = ["docs/build_deck.py", ".venv", "var"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["B008"]  # FastAPI's Depends()/Body() defaults are the framework idiom
+ignore = [
+  "B008",   # FastAPI File()/Form() defaults are the framework idiom
+  "UP007",  # keep X | None style consistent with 3.10 runtime
+]
 
 [tool.ruff.lint.per-file-ignores]
-"data/generate.py" = ["E501"]  # long synthetic prose strings
-"tests/*" = ["E501"]
+"tests/*" = ["E501", "B017"]
+"app/languages.py" = ["E501"]

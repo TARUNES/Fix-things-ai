@@ -1,268 +1,234 @@
-"""Scriptable stand-in for Gemini Live.
+"""Scripted stand-in for Gemini Live: tests and the offline demo.
 
-Used by tests and for credential-free local runs (LIVE_BACKEND=fake). The controller, tool
-router and read-back gate are the real ones; only the model is replaced by a script.
-A script is an async function written like ordinary code:
-
-    async def script(ctx):
-        text = await ctx.user()
-        await ctx.say("Vanakkam")
-        result = await ctx.tool("resolve_machine", spoken_name="CNC 3")
+It cannot hear audio. It understands typed text (the chat window) and drives
+the same tools a real model would, so every server-side rule is exercised.
+Tests can also push events directly with `push(...)`.
 """
-
 from __future__ import annotations
 
 import asyncio
 import re
-import uuid
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from typing import Any
 
-from app.voice.live import (
-    AudioOut,
-    InputText,
-    Interrupted,
-    LiveEvent,
-    OutputText,
-    ResumptionHandle,
-    ToolCall,
-    TurnComplete,
-    Usage,
-)
+from ..languages import HAZARD_LINES, is_affirmative, is_negative_confirmation
+from .live import AudioOut, InputText, LiveEvent, OutputText, ToolCall, TurnComplete
 
-_END = object()
-SILENCE_200MS = b"\x00\x00" * 4800  # 24 kHz mono, 200 ms
-
-
-class ScriptContext:
-    def __init__(self, session: FakeLiveSession) -> None:
-        self._s = session
-
-    async def user(self) -> str:
-        """Wait for the next message the gateway sends to the model (operator text or system)."""
-        return await self._s._inbox.get()
-
-    async def emit(self, ev: LiveEvent) -> None:
-        await self._s._out.put(ev)
-
-    async def hear(self, text: str) -> None:
-        """Simulate the input transcription of something the operator said aloud."""
-        await self.emit(InputText(text))
-
-    async def say(self, text: str, audio_chunks: int = 2) -> None:
-        for _ in range(audio_chunks):
-            await self.emit(AudioOut(SILENCE_200MS))
-        await self.emit(OutputText(text))
-        await self.emit(TurnComplete())
-
-    async def interrupted(self) -> None:
-        await self.emit(Interrupted())
-
-    async def tool(self, name: str, **args) -> dict:
-        call_id = uuid.uuid4().hex[:8]
-        fut: asyncio.Future = asyncio.get_running_loop().create_future()
-        self._s._waiters[call_id] = fut
-        await self.emit(ToolCall(call_id, name, args))
-        return await fut
-
-
-Script = Callable[[ScriptContext], Awaitable[None]]
+SILENCE_24K = b"\x00\x00" * 2400  # 100 ms of silence: stand-in audio
 
 
 class FakeLiveSession:
-    def __init__(self, script: Script, handle: str | None) -> None:
-        self._script = script
-        self._out: asyncio.Queue = asyncio.Queue()
-        self._inbox: asyncio.Queue[str] = asyncio.Queue()
-        self._waiters: dict[str, asyncio.Future] = {}
-        self._task: asyncio.Task | None = None
-        self.audio_chunks = 0
-        self.received_texts: list[str] = []
-        self.tool_responses: list[tuple[str, dict]] = []
-        self.resumed_with = handle
+    def __init__(self, brain: Any | None = None) -> None:
+        self._queue: asyncio.Queue = asyncio.Queue()
+        self.brain = brain
+        self.sent_text: list[str] = []
+        self.tool_responses: list[tuple[str, str, dict]] = []
+        self.audio_frames = 0
+        self._ids = 0
 
-    async def _run(self) -> None:
-        try:
-            await self._out.put(ResumptionHandle(f"fake-{uuid.uuid4().hex[:6]}"))
-            await self._out.put(Usage(120, 80))
-            await self._script(ScriptContext(self))
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            import logging
-
-            logging.getLogger("fixthings.fake_live").exception("script crashed")
-        finally:
-            await self._out.put(_END)
-
-    def start(self) -> None:
-        self._task = asyncio.create_task(self._run())
-
-    async def close(self) -> None:
-        if self._task:
-            self._task.cancel()
-            try:
-                await self._task
-            except (asyncio.CancelledError, Exception):
-                pass
-
+    # -- controller -> model -------------------------------------------------
     async def send_audio(self, pcm16k: bytes) -> None:
-        self.audio_chunks += 1
+        self.audio_frames += 1
 
     async def send_text(self, text: str) -> None:
-        self.received_texts.append(text)
-        await self._inbox.put(text)
+        self.sent_text.append(text)
+        if self.brain:
+            await self.brain.on_text(self, text)
 
     async def send_tool_response(self, call_id: str, name: str, response: dict) -> None:
-        self.tool_responses.append((name, response))
-        fut = self._waiters.pop(call_id, None)
-        if fut and not fut.done():
-            fut.set_result(response)
+        self.tool_responses.append((call_id, name, response))
+        if self.brain:
+            await self.brain.on_tool_response(self, name, response)
+
+    # -- model -> controller -------------------------------------------------
+    def push(self, ev: LiveEvent | BaseException) -> None:
+        self._queue.put_nowait(ev)
+
+    def say(self, text: str, *, done: bool = True) -> None:
+        self.push(OutputText(text))
+        self.push(AudioOut(SILENCE_24K))
+        if done:
+            self.push(TurnComplete())
+
+    def hear(self, text: str) -> None:
+        self.push(InputText(text))
+
+    def tool(self, name: str, args: dict | None = None) -> None:
+        self._ids += 1
+        self.push(ToolCall(f"call-{self._ids}", name, args or {}))
 
     async def events(self) -> AsyncIterator[LiveEvent]:
         while True:
-            ev = await self._out.get()
-            if ev is _END:
-                return
+            ev = await self._queue.get()
+            if isinstance(ev, BaseException):
+                raise ev
             yield ev
 
 
 class FakeLiveBackend:
-    def __init__(self, script: Script | None = None) -> None:
-        self.script = script or demo_agent
+    """`brain_factory()` returns a brain per session (None = test-driven)."""
+
+    name = "scripted"
+
+    def __init__(self, brain_factory: Callable[[], Any] | None = None,
+                 fail_times: int = 0) -> None:
+        self._brain_factory = brain_factory
+        self.fail_times = fail_times
+        self.connects = 0
         self.sessions: list[FakeLiveSession] = []
+        self.instructions: list[str] = []
 
     @asynccontextmanager
     async def connect(self, system_instruction: str, tools: list[dict],
                       resumption_handle: str | None = None, options: dict | None = None):
-        session = FakeLiveSession(self.script, resumption_handle)
-        session.options = options or {}
-        session.system_instruction = system_instruction
+        self.connects += 1
+        self.instructions.append(system_instruction)
+        if self.fail_times > 0:
+            self.fail_times -= 1
+            raise ConnectionError("scripted live failure")
+        session = FakeLiveSession(self._brain_factory() if self._brain_factory else None)
         self.sessions.append(session)
-        session.start()
-        try:
-            yield session
-        finally:
-            await session.close()
+        yield session
 
 
-# --------------------------------------------------------------------------- demo agent
-# Café/kitchen machines, with an optional number (espresso 1/2). Also keeps the old factory
-# words so either demo data set works. Matched text is passed to resolve_machine.
-_NUM = (r"\d+|one|two|three|onnu|rendu|moonu")
-_MACHINE_RE = re.compile(
-    r"(printer\s*a|printer|fdm|resin printer|resin|sla printer|filament dryer|dryer|"
-    r"espresso machine|espresso|oven|chiller|cnc)"
-    rf"(?:\s*-?\s*(?:number\s*)?(?:{_NUM}|a{_NUM}))?", re.I)
-_YES_RE = re.compile(r"\b(yes|yeah|yep|ok|okay|aamaam|aamam|aamaa|amam|aama|ama|seri|sari|"
-                     r"correct|confirm|go ahead)\b", re.I)
-_PRIORITY_RE = re.compile(r"\b(low|medium|high|critical)\b", re.I)
+# ---------------------------------------------------------------------------
+# Offline demo agent
+# ---------------------------------------------------------------------------
+_GREETING = {
+    "ta": "Vanakkam! Endha machine la problem? Machine number um problem um sollunga.",
+    "hi": "Namaste! Kaunsi machine mein problem hai? Machine number aur problem batayein.",
+    "en": "Hello! Which machine has a problem? Tell me the machine number and the fault.",
+    "te": "Namaskaram! Ye machine lo problem undi? Machine number, problem cheppandi.",
+    "kn": "Namaskara! Yaava machine alli problem ide? Machine number mattu problem heli.",
+    "ml": "Namaskaram! Ethu machine-il aanu problem? Machine number um problem um parayu.",
+}
+_ASK_CHANGE = {
+    "ta": "Enna maathanum? Priority ah, technician ah?",
+    "hi": "Kya badalna hai? Priority ya technician?",
+    "en": "What should I change? Priority or technician?",
+    "te": "Emi maarchali? Priority aa, technician aa?",
+    "kn": "Enu badalisabeku? Priority na, technician na?",
+    "ml": "Enthu maattanam? Priority aano, technician aano?",
+}
+_CORRECTION_HINT = re.compile(
+    r"\b(high|medium|low|priority|assign|murugan|saravanan|lakshmi|arun|technician)\b",
+    re.IGNORECASE,
+)
+_CLOSE = re.compile(r"\bclose\s+(?:wo|work\s*order)?\s*#?\s*(\d+)\s*[:,-]?\s*(.+)",
+                    re.IGNORECASE)
+_MACHINE = re.compile(r"\b(cnc|pump|loom)\s*-?\s*(\d+)\b", re.IGNORECASE)
 
 
-async def demo_agent(ctx: ScriptContext) -> None:
-    """A rule-based stand-in that follows the same protocol as the real model.
+class DemoBrain:
+    """A deterministic agent that follows the same rules as the system prompt."""
 
-    It exists so the product can be tried (and tested) without Google credentials. It is not
-    a language model: it only understands simple typed phrases such as
-    'Espresso machine 1 steam varala'.
-    """
-    await ctx.user()  # the system greeting request
-    await ctx.say("Vanakkam! Entha machine la problem? Machine peyar sollunga.")
-    machine_id, machine_name, draft = "", "", None
-    while True:
-        text = await ctx.user()
-        low = text.lower()
+    def __init__(self, language: str = "ta") -> None:
+        self.language = language
+        self.digest: str | None = None
+        self.last_text = ""
+
+    def _line(self, table: dict[str, str]) -> str:
+        return table.get(self.language, table["en"])
+
+    async def on_text(self, s: FakeLiveSession, text: str) -> None:
         if text.startswith("[SYSTEM ALERT]"):
-            await ctx.say("Machine ah udane safe ah stop pannunga, pakkathula irundhu vilagi "
-                          "nillunga. Supervisor ku sollitten.")
-            continue
-        if text.startswith("[SYSTEM"):
-            await ctx.say("Seri, thodarlam.")
-            continue
-        if draft and (text.startswith("[OPERATOR TAPPED YES]") or _YES_RE.search(low)):
-            if not text.startswith("[OPERATOR TAPPED YES]"):
-                r = await ctx.tool("confirm_read_back", draft_digest=draft["digest"],
-                                   operator_words=text)
-                if "error" in r:
-                    await ctx.say("Confirm panna mudiyala. Marubadi sollunga.")
-                    continue
-            wo = await ctx.tool("create_work_order", machine_id=machine_id,
-                                priority=draft["priority"], assignee_id=draft["assignee"])
-            if "error" in wo:
-                await ctx.say("Work order create panna mudiyala. Confirm pannunga.")
-                continue
-            spare_msg = ""
-            if draft["part"]:
-                sp = await ctx.tool("reserve_spare", part_id=draft["part"], qty=1, wo_id=wo["wo_id"])
-                spare_msg = " spare reserved," if sp.get("reserved") else " spare stock illa,"
-            n = await ctx.tool("notify_technician", technician_id=draft["assignee"],
-                               wo_id=wo["wo_id"])
-            told = "technician ku sollitten" if n.get("status") == "sent" else "message anuppa mudiyala"
-            await ctx.say(f"{wo['wo_id']} create aachu,{spare_msg} {told}.")
-            draft = None
-            continue
-        if low.startswith("close "):
-            wo_id = text.split()[1].upper()
-            r = await ctx.tool("close_work_order", wo_id=wo_id, what_worked=text.split(None, 2)[-1])
-            await ctx.say("Nandri. Supervisor review pannuvaar." if "error" not in r
-                          else "Antha work order kidaikkala.")
-            continue
-        if any(w in low for w in ("list machine", "what machine", "machines irukku", "enna machine")):
-            r = await ctx.tool("list_machines")
-            names = ", ".join(x["name"] for x in r["shown"])
-            tail = f" innum {r['more']} machine irukku." if r["more"] else ""
-            await ctx.say(f"{names}.{tail}")
-            continue
-        mm = _MACHINE_RE.search(text)
-        if mm and any(w in low for w in ("status", "down", "who", "yaaru", "fixing", "repair pannu")):
-            res = await ctx.tool("resolve_machine", spoken_name=mm.group(0))
-            if res.get("status") == "ok":
-                st = await ctx.tool("machine_status", machine_id=res["machine_id"])
-                jobs = st.get("open_jobs", [])
-                who = f" {jobs[0]['assignee']} paakuraaru." if jobs else ""
-                await ctx.say(f"{st['name']} {st['state']}.{who}")
-                continue
-        if mm and any(w in low for w in ("history", "service", "munnadi", "before")):
-            res = await ctx.tool("resolve_machine", spoken_name=mm.group(0))
-            if res.get("status") == "ok":
-                h = await ctx.tool("service_history", machine_id=res["machine_id"])
-                lines = "; ".join(f"{e['date']} {e['what'][:30]}" for e in h["events"])
-                await ctx.say(f"{h['name']}: {lines or 'history illa'}.")
-                continue
-        if draft and (m := _PRIORITY_RE.search(low)):  # correction: restart the read-back
-            draft = await _draft(ctx, machine_id, m.group(1).lower(), draft["desc"], draft["part"])
-            await ctx.say(f"Seri. {draft['readback']}. Sariya?")
-            continue
-        m = _MACHINE_RE.search(text)
-        if m:
-            res = await ctx.tool("resolve_machine", spoken_name=m.group(0))
-            if res["status"] == "ambiguous":
-                await ctx.say(res["question"])
-                continue
-            if res["status"] != "ok":
-                await ctx.say("Machine kidaikkala. Marubadi sollunga.")
-                continue
-            machine_id, machine_name = res["machine_id"], res["machine_name"]
-        if not machine_id:
-            await ctx.say("Entha machine nu sollunga.")
-            continue
-        found = await ctx.tool("retrieve_knowledge", symptom_text=text, machine_id=machine_id)
-        if found.get("status") == "hazard_active":
-            await ctx.say("Machine stop pannunga, vilagi nillunga.")
-            continue
-        if found.get("status") != "ok":
-            await ctx.say("Verified fix kidaikkala. Supervisor ku sollattuma?")
-            continue
-        cites = ", ".join(r["citation"] for r in found["results"][:3])
-        stock = [s for s in found.get("spare_stock", []) if s["remaining"] > 0]
-        part = stock[0]["part_id"] if stock else ""
-        draft = await _draft(ctx, machine_id, "medium", text[:120], part)
-        await ctx.say(f"{machine_name}: {cites} la irukku. {draft['readback']}. Sariya?")
+            s.say(self._line(HAZARD_LINES))
+            return
+        if text.startswith("[OPERATOR TAPPED YES]"):
+            self.digest = None
+            m = re.search(r"Result:\s*(.+)$", text)
+            s.say(m.group(1) if m else "Seri, file aayiduchu.")
+            return
+        if text.startswith("[OPERATOR TAPPED CORRECT]"):
+            s.say(self._line(_ASK_CHANGE))
+            return
+        if text.startswith("[SYSTEM]"):
+            if "connected" in text:
+                s.say(self._line(_GREETING))
+            elif "remain" in text:
+                s.say("Time mudiya pogudhu. Summary: ellam record aayiduchu.")
+            elif "Scope check" in text:
+                m = re.search(r"Say exactly, in their language: (.+)$", text)
+                s.say(m.group(1) if m else "Naan indha plant machines pathi mattum help panren.")
+            return
 
+        self.last_text = text
+        close = _CLOSE.search(text)
+        if close:
+            s.tool("close_work_order", {"wo_id": int(close.group(1)),
+                                        "what_worked": close.group(2).strip()})
+            return
+        low = text.lower()
+        machine = _MACHINE.search(text)
+        mid = f"{machine.group(1).upper()}-{machine.group(2)}" if machine else ""
+        if "status" in low and mid:
+            s.tool("machine_status", {"machine_id": mid})
+            return
+        if "history" in low and mid:
+            s.tool("service_history", {"machine_id": mid})
+            return
+        if self.digest and is_affirmative(text):
+            s.tool("confirm_and_commit", {"draft_digest": self.digest, "operator_words": text})
+            return
+        if self.digest and (is_negative_confirmation(text) or _CORRECTION_HINT.search(text)):
+            s.tool("correct_work_order", {"correction_text": text})
+            return
+        s.tool("diagnose", {"symptom_text": text, **({"machine_id": mid} if mid else {})})
 
-async def _draft(ctx: ScriptContext, machine_id: str, priority: str, desc: str, part: str) -> dict:
-    r = await ctx.tool("draft_work_order", machine_id=machine_id, priority=priority,
-                       description=desc, spare_part_id=part)
-    return {"digest": r.get("draft_digest", ""), "readback": r.get("readback_text", ""),
-            "priority": priority, "desc": desc, "part": part,
-            "assignee": r.get("assignee_id", "")}
+    async def on_tool_response(self, s: FakeLiveSession, name: str, res: dict) -> None:
+        if "error" in res:
+            if res["error"] == "hazard_active":
+                s.say(self._line(HAZARD_LINES))
+            else:
+                s.say(res.get("instruction", "Sorry, adhu mudiyala."))
+            return
+        if name == "diagnose":
+            status = res.get("status")
+            if status == "ok":
+                cites = "; ".join(src["citation"] for src in res["sources"][:2])
+                fix = res["sources"][0]["fix"]
+                stock = res.get("stock") or {}
+                spare = (f" {stock['remaining']} spare {stock['name']} stock la irukku."
+                         if stock.get("name") and stock.get("remaining") else "")
+                s.say(f"{fix}{spare} (Source: {cites})", done=False)
+                s.tool("read_back_work_order")
+            elif status == "manual_only":
+                steps = "; ".join((res.get("maker_manual") or {}).get("steps", [])[:2])
+                cite = res["sources"][0]["citation"]
+                s.say(f"Plant la idhukku munnaadi fix illa. {cite} padi: {steps}.", done=False)
+                s.tool("read_back_work_order")
+            elif status == "ambiguous":
+                s.say(res["question"])
+            elif status == "escalated":
+                s.say(self._line(HAZARD_LINES) if res.get("hazard") else res["reply"])
+            else:
+                s.say("Verified fix kidaikala. Naan guess panna maatten. Supervisor ah koopdalaama?")
+            return
+        if name in ("read_back_work_order", "correct_work_order"):
+            if res.get("status") == "escalated":
+                s.say(self._line(HAZARD_LINES))
+                return
+            self.digest = res["draft_digest"]
+            s.say(res["readback_text"])
+            return
+        if name == "confirm_and_commit":
+            self.digest = None
+            s.say(res["summary"])
+            return
+        if name == "machine_status":
+            jobs = res.get("open_jobs") or []
+            who = f", {jobs[0]['technician']} paakuraanga" if jobs else ""
+            s.say(f"{res['machine_id']} ippo {res['state'].replace('_', ' ')}{who}.")
+            return
+        if name == "service_history":
+            items = res.get("history") or []
+            if not items:
+                s.say("Service history illa.")
+            else:
+                s.say(" ".join(f"{h['date'][:10]}: {h['fix']}." for h in items[:3]))
+            return
+        if name == "close_work_order":
+            s.say("Nandri! Supervisor approve pannadhum knowledge base la serum.")
+            return
+        s.say(res.get("instruction", "Seri."))

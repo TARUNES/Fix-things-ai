@@ -1,0 +1,6 @@
+[
+  {"id": "T1", "name": "Murugan", "skills": "CNC, spindle, bearings", "whatsapp": "+91900000001"},
+  {"id": "T2", "name": "Saravanan", "skills": "hydraulics, pumps, seals", "whatsapp": "+91900000002"},
+  {"id": "T3", "name": "Lakshmi", "skills": "looms, textile, electrical", "whatsapp": "+91900000003"},
+  {"id": "T4", "name": "Arun", "skills": "electrical, control panels", "whatsapp": "+91900000004"}
+]

@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      SHOPFLOOR_DISABLE_DOTENV: "1"
+      SHOPFLOOR_DISABLE_EMBED: "1"
+      GEMINI_API_KEY: ""
+      LIVE_BACKEND: fake
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Lint
+        run: python -m ruff check app tests scripts
+      - name: Tests
+        run: python -m pytest -q
+      - name: Offline evaluation (six languages)
+        run: SHOPFLOOR_DB=/tmp/eval.db python -m app.eval --by-language --out var/eval.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: var/eval.json
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t shopfloor-voice:ci .
+      - name: Container health
+        run: |
+          docker run -d --name sfv -p 8000:8000 shopfloor-voice:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/readyz && exit 0; sleep 1; done
+          docker logs sfv; exit 1

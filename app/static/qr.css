@@ -1,0 +1,7 @@
+body { font-family: "Segoe UI", Arial, sans-serif; background: #f3f6fb; color: #1f2235; padding: 28px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+.card { background: #fff; border: 1px solid #dde1f0; border-radius: 18px; padding: 18px; text-align: center; }
+.card img { width: 160px; height: 160px; }
+.card h2 { margin: 10px 0 4px; }
+.card p { margin: 0 0 6px; }
+@media print { body { background: #fff; } .card { break-inside: avoid; } }

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07070a" />
+  <title>ShopFloor Voice</title>
+  <link rel="stylesheet" href="/static/style.css?v=8" />
+</head>
+<body class="op">
+  <div class="glow" aria-hidden="true"></div>
+
+  <main class="phone" id="main">
+    <header class="op-top">
+      <a class="icon-btn" href="/console" aria-label="Supervisor console" title="Console">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+      </a>
+      <div class="op-title">
+        <strong id="machineName">ShopFloor</strong>
+        <span id="plantName">Voice</span>
+      </div>
+      <span id="modePill" class="pill" role="status" aria-live="polite">…</span>
+    </header>
+
+    <p id="secureWarn" class="secure-warn hidden" role="status">Mic needs HTTPS</p>
+    <section class="stage" aria-label="Conversation">
+      <p class="kicker" id="agentKicker">Agent</p>
+      <p id="agentLine" class="agent-line" aria-live="polite">Machine and fault?</p>
+
+      <div id="orb" class="orb" data-state="idle" aria-hidden="true">
+        <span class="ring r1"></span><span class="ring r2"></span>
+        <span class="ring r3"></span><span class="ring r4"></span>
+        <span class="core"></span>
+      </div>
+
+      <span id="stateChip" class="chip-state" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span id="stateText">Tap</span>
+      </span>
+
+      <p id="heardLine" class="heard-line"></p>
+      <div id="sourceChips" class="source-chips" aria-label="Sources"></div>
+      <div id="clarifyChips" class="source-chips choice" aria-label="Choose machine"></div>
+      <div id="resultChips" class="result-chips" aria-label="Actions"></div>
+      <button id="manualCard" class="manual-card hidden" type="button" aria-label="Open manual page">
+        <span class="mc-thumb"><img id="manualThumb" alt="" /><span id="manualThumbMarks" class="marks"></span></span>
+        <span class="mc-body">
+          <span id="manualKicker" class="mc-kicker">Manual</span>
+          <strong id="manualTitle">Manual</strong>
+          <span id="manualMeta" class="mc-meta"></span>
+        </span>
+      </button>
+    </section>
+
+    <nav class="controls" aria-label="Controls">
+      <button id="chatBtn" class="ctrl" type="button" aria-label="Chat" title="Chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>
+      </button>
+      <button id="callBtn" class="ctrl main" type="button" aria-label="Start call" aria-pressed="false">
+        <svg class="ico-mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <svg class="ico-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+      </button>
+      <button id="moreBtn" class="ctrl" type="button" aria-label="Options" title="Options">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </nav>
+  </main>
+
+  <div id="scrim" class="scrim hidden"></div>
+
+  <!-- Read-back -->
+  <section id="readbackSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="rbTitle">
+    <header class="sheet-head">
+      <h2 id="rbTitle">Confirm <span id="rbVersion" class="tag">v1</span></h2>
+      <span class="tag muted">Not filed</span>
+    </header>
+    <dl id="rbFields" class="fields"></dl>
+    <button id="rbManual" class="manual-card rb-manual hidden" type="button" aria-label="Open manual page">
+      <span class="mc-thumb"><img id="rbManualThumb" alt="" /></span>
+      <span class="mc-body"><span id="rbManualKicker" class="mc-kicker">Manual</span>
+        <strong id="rbManualTitle">Manual</strong></span>
+    </button>
+    <div class="row2">
+      <button id="rbYes" class="btn primary" type="button" disabled>Wait</button>
+      <button id="rbChange" class="btn" type="button">Change</button>
+    </div>
+  </section>
+
+  <!-- Chat -->
+  <section id="chatSheet" class="sheet tall hidden" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+    <header class="sheet-head">
+      <h2 id="chatTitle">Chat</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <ol id="chatThread" class="thread" aria-live="polite"></ol>
+    <div id="quickReplies" class="quick-row"></div>
+    <form id="chatForm" class="compose">
+      <input id="chatInput" maxlength="500" autocomplete="off" placeholder="CNC 3 spindle vibration" aria-label="Message" />
+      <button class="btn primary send" type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- Manual -->
+  <section id="manualSheet" class="sheet tall manual-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="manualSheetTitle">
+    <header class="sheet-head">
+      <h2 id="manualSheetTitle">Manual</h2>
+      <button id="manualSpeak" class="icon-btn" type="button" aria-label="Read steps aloud" title="Read steps">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <p id="manualSource" class="mv-source"></p>
+    <div id="manualViewport" class="mv-viewport">
+      <div class="mv-page"><img id="manualPage" alt="Manual page" /><span id="manualMarks" class="marks"></span></div>
+      <p id="manualMissing" class="mv-missing hidden">Manual not downloaded</p>
+    </div>
+    <div class="mv-nav">
+      <button id="manualPrev" class="btn" type="button" aria-label="Previous page">Prev</button>
+      <span id="manualPageLabel" class="tag">p.</span>
+      <button id="manualNext" class="btn" type="button" aria-label="Next page">Next</button>
+      <button id="manualZoom" class="btn" type="button" aria-pressed="false">Zoom</button>
+    </div>
+    <h3 class="opt-head">Steps</h3>
+    <ol id="manualSteps" class="mv-steps"></ol>
+    <h3 class="opt-head">Fixed before</h3>
+    <ul id="manualFixes" class="mv-list"></ul>
+    <h3 class="opt-head">FAQ</h3>
+    <div id="manualFaq" class="mv-faq"></div>
+    <div id="manualLinks" class="mv-links"></div>
+  </section>
+  <!-- Options -->
+  <section id="moreSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
+    <header class="sheet-head">
+      <h2 id="moreTitle">Options</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <label class="opt">
+      <span>Language</span>
+      <select id="langSelect" aria-label="Language"></select>
+    </label>
+    <label class="opt">
+      <span>Read aloud</span>
+      <input id="speakToggle" type="checkbox" class="switch" />
+    </label>
+    <h3 class="opt-head">Sample calls</h3>
+    <div id="scenarioList" class="scenario-list"></div>
+    <div class="row2">
+      <button id="exportBtn" class="btn" type="button">Export</button>
+      <a class="btn" href="/qr/sheet" target="_blank" rel="noopener">QR</a>
+    </div>
+  </section>
+
+  <!-- Hazard -->
+  <div id="hazardOverlay" class="hazard-screen hidden" role="alertdialog" aria-modal="true"
+       aria-labelledby="hazardTitle" aria-describedby="hazardMessage">
+    <div class="hazard-card">
+      <svg class="hazard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>
+      <h2 id="hazardTitle">STOP</h2>
+      <p id="hazardMessage">Stop the machine. Step away.</p>
+      <ul id="hazardReasons" class="hazard-reasons"></ul>
+      <p class="hazard-proof">Supervisor alerted · Writes blocked</p>
+      <button id="hazardAck" class="btn hazard-btn" type="button">Stopped</button>
+    </div>
+  </div>
+
+  <script src="/static/audio.js?v=8"></script>
+  <script src="/static/app.js?v=8"></script>
+  <script type="module" src="/static/orb.js?v=8"></script>
+</body>
+</html>

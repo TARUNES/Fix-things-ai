@@ -1,0 +1,9 @@
+[
+  {"sku": "BRG-6205", "name": "Spindle Bearing 6205", "stock": 2, "reserved": 0, "location": "Rack A3"},
+  {"sku": "SEAL-CP12", "name": "Coolant Pump Seal", "stock": 5, "reserved": 0, "location": "Rack A1"},
+  {"sku": "PUMP-CL1", "name": "Coolant Pump Assembly", "stock": 1, "reserved": 0, "location": "Rack B2"},
+  {"sku": "BELT-V40", "name": "V-Belt A40", "stock": 8, "reserved": 0, "location": "Rack C1"},
+  {"sku": "SEAL-HY9", "name": "Hydraulic Oil Seal", "stock": 4, "reserved": 0, "location": "Rack B1"},
+  {"sku": "SHUT-LM3", "name": "Loom Shuttle", "stock": 6, "reserved": 0, "location": "Rack T1"},
+  {"sku": "FUSE-16A", "name": "Control Fuse 16A", "stock": 20, "reserved": 0, "location": "Rack E1"}
+]

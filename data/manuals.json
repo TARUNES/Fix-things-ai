@@ -1,0 +1,10 @@
+[
+  {"doc": "CNC Mill Service Manual", "page": 41, "machine_type": "CNC", "text": "Spindle vibration with coolant loss: inspect the coolant pump seal first. A worn seal starves the spindle of coolant and causes vibration. If the seal is intact, check spindle bearing 6205 for play and replace if worn."},
+  {"doc": "CNC Mill Service Manual", "page": 42, "machine_type": "CNC", "text": "Spindle bearing 6205 replacement: power down, lock out, remove the drawbar, press out the old bearing, press in the new bearing, torque the lock nut to 45 Nm."},
+  {"doc": "CNC Mill Service Manual", "page": 18, "machine_type": "CNC", "text": "Coolant leak at the manifold: tighten the union fittings. Persistent leak means the coolant pump assembly or its seal has failed."},
+  {"doc": "Coolant Pump Manual", "page": 7, "machine_type": "PUMP", "text": "Low coolant pressure or leak at the shaft: replace the coolant pump seal SEAL-CP12. Check impeller for scale build-up."},
+  {"doc": "Hydraulic Pump Manual", "page": 23, "machine_type": "PUMP", "text": "Oil leak at the pump shaft: replace the hydraulic oil seal. Hot oil leaks are a burn hazard, isolate the machine before work."},
+  {"doc": "Power Loom Manual", "page": 12, "machine_type": "LOOM", "text": "Shuttle jam or thread break: inspect the shuttle for cracks and replace. Check the warp beam tension and the picking cam."},
+  {"doc": "Power Loom Manual", "page": 30, "machine_type": "LOOM", "text": "Loom belt slipping: inspect and replace the V-belt A40. Re-tension to 10 mm deflection at mid-span."},
+  {"doc": "General Electrical Manual", "page": 5, "machine_type": "ANY", "text": "Burning smell, sparks or smoke from a control panel: stop immediately, isolate power, do not open the panel while energised. Call a qualified electrician."}
+]

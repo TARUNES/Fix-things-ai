@@ -1,0 +1,782 @@
+{
+  "_note": "Real maker manuals and references. PDFs are committed in data/manuals/ (copyright stays with each maker); python -m app.manuals fetch re-downloads any missing file. Page numbers are 1-based PDF page indexes; 'label' is the page number printed on the page. Every step, FAQ answer and highlight was checked against the downloaded file.",
+  "documents": [
+    {
+      "id": "haas_mill",
+      "title": "Mill Operator's Manual",
+      "edition": "96-8200 Rev B, October 2014",
+      "publisher": "Haas Automation, Inc.",
+      "kind": "maker",
+      "url": "https://bpm-wiki.cnsi.ucsb.edu/dokuwiki/lib/exe/fetch.php?media=tools:haasminimill:mill_operators_manual_96-8200_rev_b_october_2014.pdf",
+      "source_note": "Haas manual; copy hosted by UC Santa Barbara CNSI (haascnc.com blocks automated downloads).",
+      "home": "https://www.haascnc.com/owners/Service/operators-manual.html",
+      "bytes": 25357056,
+      "sha256": "dbb7695dd686ee4ebd43efb11be28a636e9002541381b52273653768696dfe51",
+      "pages": 404,
+      "label_offset": -20
+    },
+    {
+      "id": "haas_lathe",
+      "title": "Lathe Operator's Manual (SL-Series)",
+      "edition": "96-8700 Rev U, June 2008",
+      "publisher": "Haas Automation, Inc.",
+      "kind": "maker",
+      "url": "https://cdn.polytechforum.com/media/58914/manual.pdf",
+      "source_note": "Haas Technical Publications archive copy, mirrored by polytechforum.com.",
+      "home": "https://www.haascnc.com/owners/Service/operators-manual.html",
+      "bytes": 8703317,
+      "sha256": "0645cdb67d8e9940bdc0820c36923f72aea3d1b30ce9ea93226aaa5fb1c2efe4",
+      "pages": 198,
+      "label_offset": -1
+    },
+    {
+      "id": "grundfos_crt",
+      "title": "Service instructions, CRT 8 and 16",
+      "edition": "21.11.2003",
+      "publisher": "Grundfos",
+      "kind": "maker",
+      "url": "https://api.grundfos.com/literature/Grundfosliterature-79868.pdf",
+      "source_note": "Official Grundfos literature server.",
+      "home": "https://www.grundfos.com",
+      "bytes": 428475,
+      "sha256": "39188fbc3a066e2d940893fdebaccb72d0267ba3c3071b6ff9b57c5f89d44d7a",
+      "pages": 16,
+      "label_offset": 0
+    },
+    {
+      "id": "bucher_m",
+      "title": "M Series Power Unit Manual",
+      "edition": "M Series with gear pump",
+      "publisher": "Bucher Hydraulics (via AutomationDirect)",
+      "kind": "maker",
+      "url": "https://cdn.automationdirect.com/static/manuals/bucher/mseriesmanual.pdf",
+      "source_note": "Distributor copy of the maker's manual.",
+      "home": "https://www.automationdirect.com",
+      "bytes": 1061464,
+      "sha256": "b9edf90af1ff2392d2cdb34a9c66485699cd9aa2008dbd271e0cf7908d70c298",
+      "pages": 16,
+      "label_offset": -1
+    },
+    {
+      "id": "laxmi_loom",
+      "title": "Power Looms, Indigenous (Shuttle looms)",
+      "edition": "Product specifications",
+      "publisher": "Laxmi Textile Stores, Ahmedabad (via Textiles Committee, Govt. of India)",
+      "kind": "brochure",
+      "url": "https://www.txcindia.gov.in/html/weaveshuttle.pdf",
+      "source_note": "Maker's specification sheet. It describes the loom's mechanisms; it is not a repair manual.",
+      "home": "https://www.txcindia.gov.in",
+      "bytes": 134892,
+      "sha256": "52378040349c03fec9a1fc94088d4e39b094e7a63b05e1118531bcdaca19892f",
+      "pages": 5,
+      "label_offset": 0
+    },
+    {
+      "id": "awet_weaving",
+      "title": "Wool Processing, Topic 18: Weaving",
+      "edition": "WOOL482/582, 2009",
+      "publisher": "Australian Wool Education Trust / University of New England",
+      "kind": "reference",
+      "url": "https://www.woolwise.com/wp-content/uploads/2017/07/Wool-482-582-08-T-18.pdf",
+      "source_note": "University teaching text, licensed for educational use. Explains how shuttle looms work.",
+      "home": "https://www.woolwise.com",
+      "bytes": 6138374,
+      "sha256": "f37af3b084185ed5e11cfa38951c4fc3ee3028af3498c781ca6de40d62670945",
+      "pages": 26,
+      "label_offset": 0
+    }
+  ],
+  "machines": {
+    "CNC-1": {
+      "model": "Haas SL-20",
+      "docs": [
+        "haas_lathe"
+      ]
+    },
+    "CNC-2": {
+      "model": "Haas SL-20",
+      "docs": [
+        "haas_lathe"
+      ]
+    },
+    "CNC-5": {
+      "model": "Haas SL-20",
+      "docs": [
+        "haas_lathe"
+      ]
+    },
+    "CNC-7": {
+      "model": "Haas SL-20",
+      "docs": [
+        "haas_lathe"
+      ]
+    },
+    "CNC-3": {
+      "model": "Haas VF-2",
+      "docs": [
+        "haas_mill"
+      ]
+    },
+    "CNC-4": {
+      "model": "Haas VF-2",
+      "docs": [
+        "haas_mill"
+      ]
+    },
+    "CNC-6": {
+      "model": "Haas VF-2",
+      "docs": [
+        "haas_mill"
+      ]
+    },
+    "CNC-8": {
+      "model": "Haas VF-2",
+      "docs": [
+        "haas_mill"
+      ]
+    },
+    "PUMP-1": {
+      "model": "Grundfos CRT 8",
+      "docs": [
+        "grundfos_crt"
+      ]
+    },
+    "PUMP-2": {
+      "model": "Bucher M-Series power unit",
+      "docs": [
+        "bucher_m"
+      ]
+    },
+    "LOOM-1": {
+      "model": "Laxmi underpick shuttle loom",
+      "docs": [
+        "laxmi_loom",
+        "awet_weaving"
+      ]
+    },
+    "LOOM-2": {
+      "model": "Laxmi underpick shuttle loom",
+      "docs": [
+        "laxmi_loom",
+        "awet_weaving"
+      ]
+    }
+  },
+  "guides": [
+    {
+      "id": "mill_coolant",
+      "doc": "haas_mill",
+      "title": "Coolant level, tank and pump",
+      "match": [
+        "coolant",
+        "leak",
+        "overheat",
+        "flow",
+        "flowing",
+        "pressure",
+        "strainer",
+        "pump",
+        "tank"
+      ],
+      "page": 395,
+      "highlight": [
+        "Check the coolant level each eight-hour shift",
+        "clean the chip basket on the coolant tank"
+      ],
+      "figure": {
+        "page": 36,
+        "caption": "F2.7 Coolant pump, level sensor, strainer",
+        "highlight": [
+          "Standard Coolant Pump",
+          "Coolant Level Sensor",
+          "Strainer"
+        ]
+      },
+      "steps": [
+        {
+          "text": "Check coolant level",
+          "page": 395
+        },
+        {
+          "text": "Clean chip basket on coolant tank",
+          "page": 395
+        },
+        {
+          "text": "Locate pump, level sensor, strainer",
+          "page": 36
+        },
+        {
+          "text": "6-monthly: replace coolant, clean tank",
+          "page": 396
+        }
+      ],
+      "answers": [
+        "coolant"
+      ]
+    },
+    {
+      "id": "mill_spindle",
+      "doc": "haas_mill",
+      "title": "Spindle care and vibration",
+      "match": [
+        "spindle",
+        "vibration",
+        "sound",
+        "noise",
+        "bearing",
+        "chatter",
+        "taper"
+      ],
+      "page": 395,
+      "highlight": [
+        "Wipe the spindle taper with a clean rag and apply light oil",
+        "Check the spindle air pressure regulator for 15 psi for vertical mills"
+      ],
+      "figure": {
+        "page": 390,
+        "caption": "Setting 245: hazardous vibration sensor",
+        "highlight": [
+          "245 - Hazardous Vibration Sensitivity"
+        ]
+      },
+      "steps": [
+        {
+          "text": "Wipe spindle taper, light oil",
+          "page": 395
+        },
+        {
+          "text": "Spindle air regulator: 15 psi",
+          "page": 395
+        },
+        {
+          "text": "Grease tool holder pull studs",
+          "page": 395
+        },
+        {
+          "text": "Vibration sensor: setting 245",
+          "page": 390
+        }
+      ],
+      "answers": [
+        "spindle",
+        "vibration"
+      ]
+    },
+    {
+      "id": "mill_electrical",
+      "doc": "haas_mill",
+      "title": "Electrical cabinet vents",
+      "match": [
+        "fuse",
+        "panel",
+        "electrical",
+        "cabinet",
+        "trip",
+        "power"
+      ],
+      "page": 396,
+      "highlight": [
+        "Check for dust buildup on electrical cabinet vector drive vents"
+      ],
+      "steps": [
+        {
+          "text": "Check cabinet vents for dust",
+          "page": 396
+        },
+        {
+          "text": "Wipe vents; compressed air if needed",
+          "page": 396
+        }
+      ],
+      "answers": [
+        "fuse"
+      ]
+    },
+    {
+      "id": "lathe_coolant",
+      "doc": "haas_lathe",
+      "title": "Coolant flow, filter and mixture",
+      "match": [
+        "coolant",
+        "leak",
+        "overheat",
+        "flow",
+        "flowing",
+        "pressure",
+        "filter",
+        "pump",
+        "tank"
+      ],
+      "page": 190,
+      "highlight": [
+        "CLEAN THE GATE",
+        "can be caused by a dirty",
+        "Clean sediment from inside the tank"
+      ],
+      "figure": {
+        "page": 192,
+        "caption": "Coolant mixture and lubrication system",
+        "highlight": [
+          "A proper coolant mixture is between 6% and 7%",
+          "Do not use pure water as a coolant"
+        ]
+      },
+      "steps": [
+        {
+          "text": "Pump off, lift lid, clean filter",
+          "page": 190
+        },
+        {
+          "text": "Monthly: clean sediment from tank",
+          "page": 190
+        },
+        {
+          "text": "Keep mixture at 6-7%",
+          "page": 192
+        },
+        {
+          "text": "Never plain water",
+          "page": 192
+        }
+      ],
+      "answers": [
+        "coolant"
+      ]
+    },
+    {
+      "id": "lathe_spindle",
+      "doc": "haas_lathe",
+      "title": "Daily checks and spindle protection",
+      "match": [
+        "spindle",
+        "vibration",
+        "sound",
+        "noise",
+        "chuck",
+        "lube",
+        "lubrication"
+      ],
+      "page": 190,
+      "highlight": [
+        "Check coolant level",
+        "doing so may cause damage to the spindle"
+      ],
+      "figure": {
+        "page": 191,
+        "caption": "Lubricants and quantities",
+        "highlight": [
+          "Way lube and pneumatics"
+        ]
+      },
+      "steps": [
+        {
+          "text": "Daily: coolant and way lube levels",
+          "page": 190
+        },
+        {
+          "text": "No wash-down hose near spindle",
+          "page": 190
+        },
+        {
+          "text": "Way lube: Mobil Vactra #2",
+          "page": 191
+        }
+      ],
+      "answers": [
+        "spindle",
+        "vibration"
+      ]
+    },
+    {
+      "id": "lathe_hydraulic",
+      "doc": "haas_lathe",
+      "title": "Hydraulic power unit oil",
+      "match": [
+        "hydraulic",
+        "oil",
+        "hpu",
+        "pressure",
+        "chuck"
+      ],
+      "page": 194,
+      "highlight": [
+        "Checking the Oil Level",
+        "HYDRAULIC POWER UNIT (HPU)"
+      ],
+      "steps": [
+        {
+          "text": "Check HPU sight gauge",
+          "page": 194
+        },
+        {
+          "text": "Top up with DTE-25",
+          "page": 194
+        },
+        {
+          "text": "6-monthly: replace HPU filter",
+          "page": 190
+        }
+      ],
+      "answers": []
+    },
+    {
+      "id": "grundfos_seal",
+      "doc": "grundfos_crt",
+      "title": "Shaft seal removal and refit",
+      "match": [
+        "leak",
+        "seal",
+        "shaft",
+        "coolant",
+        "pressure",
+        "pump",
+        "sound",
+        "noise"
+      ],
+      "page": 11,
+      "highlight": [
+        "Remove the shaft seal pos. 105",
+        "4.2.2 Removing the pump main parts and the shaft seal"
+      ],
+      "figure": {
+        "page": 10,
+        "caption": "Transport bracket protects the seal",
+        "highlight": [
+          "as the shaft seal may otherwise be damaged"
+        ]
+      },
+      "steps": [
+        {
+          "text": "Remove motor and coupling (4.2.1)",
+          "page": 11
+        },
+        {
+          "text": "Lift pump head; remove seal pos. 105",
+          "page": 11
+        },
+        {
+          "text": "Refit per 4.3 Mounting",
+          "page": 12
+        },
+        {
+          "text": "Shaft must turn freely, quietly",
+          "page": 14
+        }
+      ],
+      "answers": [
+        "leak"
+      ]
+    },
+    {
+      "id": "bucher_trouble",
+      "doc": "bucher_m",
+      "title": "Hydraulic unit troubleshooting chart",
+      "match": [
+        "hydraulic",
+        "oil",
+        "leak",
+        "noise",
+        "noisy",
+        "sound",
+        "pressure",
+        "overheat",
+        "pump",
+        "motor"
+      ],
+      "page": 9,
+      "highlight": [
+        "Pump motor unit is noisy",
+        "Unit does not develop full",
+        "Oil temperature is too high"
+      ],
+      "figure": {
+        "page": 8,
+        "caption": "Never run without fluid",
+        "highlight": [
+          "Never run the system without adequate levels of hydraulic fluid"
+        ]
+      },
+      "steps": [
+        {
+          "text": "Noisy: check oil level, bleed air",
+          "page": 9
+        },
+        {
+          "text": "Clean suction strainer",
+          "page": 9
+        },
+        {
+          "text": "Low pressure: check relief valve",
+          "page": 9
+        },
+        {
+          "text": "Hot oil: cool below 130 F",
+          "page": 9
+        }
+      ],
+      "answers": [
+        "sound",
+        "leak",
+        "overheat"
+      ]
+    },
+    {
+      "id": "loom_shuttle",
+      "doc": "awet_weaving",
+      "title": "How shuttle weft insertion works",
+      "match": [
+        "shuttle",
+        "thread",
+        "jam",
+        "weft",
+        "pirn",
+        "break",
+        "picking"
+      ],
+      "page": 7,
+      "highlight": [
+        "Yarn is drawn off from the pirn until it runs out",
+        "The loom then stops for pirn replacement"
+      ],
+      "figure": {
+        "page": 1,
+        "doc": "laxmi_loom",
+        "caption": "Your loom: picking and let-off",
+        "highlight": [
+          "Picking Motion",
+          "Automatic Uniform Warp Tension"
+        ]
+      },
+      "steps": [
+        {
+          "text": "Weft path: shuttle and pirn",
+          "page": 7
+        },
+        {
+          "text": "Stop for pirn change",
+          "page": 7
+        },
+        {
+          "text": "Your loom: centre picking",
+          "page": 1,
+          "doc": "laxmi_loom"
+        }
+      ],
+      "answers": [
+        "jam",
+        "thread"
+      ]
+    },
+    {
+      "id": "loom_drive",
+      "doc": "laxmi_loom",
+      "title": "Loom drive and brake",
+      "match": [
+        "belt",
+        "drive",
+        "motor",
+        "brake",
+        "slip",
+        "slipping"
+      ],
+      "page": 1,
+      "highlight": [
+        "Individual Motor Drive With Band Brake"
+      ],
+      "steps": [
+        {
+          "text": "Drive: motor with band brake",
+          "page": 1
+        }
+      ],
+      "answers": [
+        "belt"
+      ]
+    }
+  ],
+  "faq": {
+    "haas_mill": [
+      {
+        "q": "How often check coolant?",
+        "a": "Every 8-hour shift.",
+        "page": 395
+      },
+      {
+        "q": "When to change coolant?",
+        "a": "Every 6 months. Clean the tank too.",
+        "page": 396
+      },
+      {
+        "q": "Spindle air pressure?",
+        "a": "15 psi on vertical mills.",
+        "page": 395
+      },
+      {
+        "q": "Daily spindle care?",
+        "a": "Wipe the taper with a clean rag, apply light oil.",
+        "page": 395
+      },
+      {
+        "q": "Cleaning the outside?",
+        "a": "Mild cleaner. No solvents.",
+        "page": 395
+      }
+    ],
+    "haas_lathe": [
+      {
+        "q": "Weak coolant flow?",
+        "a": "Often a dirty filter. Pump off, lift lid, clean it.",
+        "page": 190
+      },
+      {
+        "q": "Right coolant mix?",
+        "a": "6-7%. Top up with coolant or deionised water.",
+        "page": 192
+      },
+      {
+        "q": "Plain water as coolant?",
+        "a": "No. Parts will rust.",
+        "page": 192
+      },
+      {
+        "q": "Hose the lathe down?",
+        "a": "No. It can damage the spindle.",
+        "page": 190
+      },
+      {
+        "q": "Air pressure?",
+        "a": "85 psi at the regulator.",
+        "page": 190
+      }
+    ],
+    "grundfos_crt": [
+      {
+        "q": "Moving pump without motor?",
+        "a": "Fit the transport bracket to protect bearings and seal.",
+        "page": 9
+      },
+      {
+        "q": "Where is the shaft seal?",
+        "a": "Pos. 105, under the pump head.",
+        "page": 11
+      },
+      {
+        "q": "Check after refit?",
+        "a": "Shaft turns freely and quietly.",
+        "page": 14
+      }
+    ],
+    "bucher_m": [
+      {
+        "q": "Unit is noisy?",
+        "a": "Low oil, air in system, or clogged strainer.",
+        "page": 9
+      },
+      {
+        "q": "No full pressure?",
+        "a": "Relief valve low or leaking, worn pump, air, or hot oil.",
+        "page": 9
+      },
+      {
+        "q": "Best oil temperature?",
+        "a": "50-130 F (10-54 C).",
+        "page": 9
+      },
+      {
+        "q": "Filtration?",
+        "a": "10 micron nominal or better.",
+        "page": 9
+      },
+      {
+        "q": "Run with low oil?",
+        "a": "Never.",
+        "page": 8
+      }
+    ],
+    "awet_weaving": [
+      {
+        "q": "Why does the loom stop for weft?",
+        "a": "The pirn ran out and must be replaced.",
+        "page": 7
+      }
+    ],
+    "laxmi_loom": [
+      {
+        "q": "Picking motion?",
+        "a": "Centre picking with cam nose.",
+        "page": 1
+      },
+      {
+        "q": "Warp tension control?",
+        "a": "Positive let-off with automatic uniform warp tension.",
+        "page": 1
+      }
+    ]
+  },
+  "links": {
+    "haas_mill": [
+      {
+        "title": "Coolant tank cleaning (video)",
+        "url": "https://www.haascnc.com/productivity/chip-and-coolant-management/45gal.html",
+        "kind": "video",
+        "publisher": "Haas Automation",
+        "match": [
+          "coolant",
+          "tank",
+          "pump",
+          "flow",
+          "leak"
+        ]
+      },
+      {
+        "title": "Maintaining your coolant mixture (video)",
+        "url": "https://haascnc.com/service/troubleshooting-and-how-to/how-to/standard-coolant--maintaining-your-coolant-mixture.html",
+        "kind": "video",
+        "publisher": "Haas Automation",
+        "match": [
+          "coolant",
+          "overheat",
+          "flow"
+        ]
+      },
+      {
+        "title": "Mill spindle troubleshooting guide",
+        "url": "https://haascnc.com/service/troubleshooting-and-how-to/troubleshooting/mill---spindle---troubleshooting-guide.html",
+        "kind": "guide",
+        "publisher": "Haas Automation",
+        "match": [
+          "spindle",
+          "vibration",
+          "sound",
+          "noise",
+          "overheat"
+        ]
+      }
+    ],
+    "haas_lathe": [
+      {
+        "title": "Maintaining your coolant mixture (video)",
+        "url": "https://haascnc.com/service/troubleshooting-and-how-to/how-to/standard-coolant--maintaining-your-coolant-mixture.html",
+        "kind": "video",
+        "publisher": "Haas Automation",
+        "match": [
+          "coolant",
+          "flow",
+          "overheat"
+        ]
+      },
+      {
+        "title": "Coolant reference guide",
+        "url": "https://www.haascnc.com/content/haascnc/en/service/Service_Resource_Guide/Coolant.html",
+        "kind": "guide",
+        "publisher": "Haas Automation",
+        "match": [
+          "coolant",
+          "leak",
+          "flow"
+        ]
+      }
+    ]
+  },
+  "_note_answers": "answers: canonical symptoms strong enough for this guide to answer on its own when the plant has no past fix (a bare 'noise' must not open the spindle guide)."
+}

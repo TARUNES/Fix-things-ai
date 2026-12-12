@@ -1,0 +1,19 @@
+services:
+  shopfloor-voice:
+    build: .
+    ports:
+      - "8000:8000"
+    # Optional real keys come from a local .env (gitignored). Without it the
+    # app runs fully offline: scripted agent, push-to-talk, TF-IDF retrieval.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PLANT_ID: "${PLANT_ID:-HOSUR}"
+      SHOPFLOOR_DB: /app/var/shopfloor.db
+    volumes:
+      - shopfloor-data:/app/var
+    restart: unless-stopped
+
+volumes:
+  shopfloor-data:

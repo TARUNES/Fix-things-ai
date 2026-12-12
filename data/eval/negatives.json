@@ -1,22 +1,30 @@
 [
-  {
-    "id": "n1",
-    "query": "canteen la fan sathham varudhu",
-    "machine_id": ""
-  },
-  {
-    "id": "n2",
-    "query": "wifi router restart pannanum",
-    "machine_id": ""
-  },
-  {
-    "id": "n3",
-    "query": "billing software hang aagudhu",
-    "machine_id": ""
-  },
-  {
-    "id": "n4",
-    "query": "car la tyre puncture aagiduchu",
-    "machine_id": ""
-  }
+  {"id": "n01", "query": "CNC 3 la canteen fan sathham varudhu", "machine_id": "CNC-3", "lang": "ta"},
+  {"id": "n02", "query": "CNC 3 wifi router restart pannanum", "machine_id": "CNC-3", "lang": "ta"},
+  {"id": "n03", "query": "CNC 3 billing software hang aagudhu", "machine_id": "CNC-3", "lang": "ta"},
+  {"id": "n04", "query": "CNC 3 car tyre puncture aagiduchu", "machine_id": "CNC-3", "lang": "ta"},
+  {"id": "n05", "query": "CNC 3 office lunch menu enna", "machine_id": "CNC-3", "lang": "ta"},
+  {"id": "n06", "query": "CNC 3 cricket match score enna", "machine_id": "CNC-3", "lang": "ta"},
+  {"id": "n07", "query": "PUMP 1 employee salary balance statement", "machine_id": "PUMP-1", "lang": "en"},
+  {"id": "n08", "query": "LOOM 2 bus timing to airport", "machine_id": "LOOM-2", "lang": "en"},
+  {"id": "n09", "query": "CNC 3 whatsapp photo download aagala", "machine_id": "CNC-3", "lang": "en"},
+  {"id": "n10", "query": "CNC 3 weather rain forecast tomorrow", "machine_id": "CNC-3", "lang": "en"},
+  {"id": "n11", "query": "PUMP 2 printer paper jam clear pannanum", "machine_id": "PUMP-2", "lang": "ta"},
+  {"id": "n12", "query": "CNC 3 electricity bill payment due date", "machine_id": "CNC-3", "lang": "en"},
+  {"id": "n13", "query": "LOOM 1 facebook password reset", "machine_id": "LOOM-1", "lang": "en"},
+  {"id": "n14", "query": "CNC 3 zorblaxian completely unknown complaint", "machine_id": "CNC-3", "lang": "en"},
+  {"id": "n15", "query": "CNC 3 hostel room key missing", "machine_id": "CNC-3", "lang": "en"},
+  {"id": "n16", "query": "PUMP 1 mobile recharge plan", "machine_id": "PUMP-1", "lang": "en"},
+  {"id": "n17", "query": "CNC 3 ka salary slip kab milega", "machine_id": "CNC-3", "lang": "hi"},
+  {"id": "n18", "query": "PUMP 1 canteen mein khana kya hai", "machine_id": "PUMP-1", "lang": "hi"},
+  {"id": "n19", "query": "CNC 3 lo cricket score enti", "machine_id": "CNC-3", "lang": "te"},
+  {"id": "n20", "query": "LOOM 1 bus timing cheppandi", "machine_id": "LOOM-1", "lang": "te"},
+  {"id": "n21", "query": "CNC 3 alli wifi password enu", "machine_id": "CNC-3", "lang": "kn"},
+  {"id": "n22", "query": "PUMP 1 movie ticket book maadi", "machine_id": "PUMP-1", "lang": "kn"},
+  {"id": "n23", "query": "CNC 3 il weather engane und", "machine_id": "CNC-3", "lang": "ml"},
+  {"id": "n24", "query": "LOOM 2 mobile recharge cheyyanam", "machine_id": "LOOM-2", "lang": "ml"},
+  {"id": "n25", "query": "CNC 3 ki attendance kaise lagaun", "machine_id": "CNC-3", "lang": "hi"},
+  {"id": "n26", "query": "PUMP 2 lo lunch break eppudu", "machine_id": "PUMP-2", "lang": "te"},
+  {"id": "n27", "query": "LOOM 1 alli holiday list kodi", "machine_id": "LOOM-1", "lang": "kn"},
+  {"id": "n28", "query": "CNC 3 il salary eppol varum", "machine_id": "CNC-3", "lang": "ml"}
 ]

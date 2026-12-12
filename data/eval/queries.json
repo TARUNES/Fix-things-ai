@@ -1,122 +1,82 @@
 [
-  {
-    "id": "q01",
-    "query": "printer a1 la nozzle block aagudhu, under extrusion, clicking sound",
-    "machine_id": "",
-    "fault_id": "nozzle_clog"
-  },
-  {
-    "id": "q02",
-    "query": "first layer ottala, print detach aagudhu",
-    "machine_id": "fdm-xl-2",
-    "fault_id": "bed_adhesion"
-  },
-  {
-    "id": "q03",
-    "query": "layer shift aagudhu, print misalign aagudhu",
-    "machine_id": "fdm-xl-1",
-    "fault_id": "layer_shift"
-  },
-  {
-    "id": "q04",
-    "query": "extruder click pannudhu, filament grind aagudhu",
-    "machine_id": "",
-    "fault_id": "extruder_jam"
-  },
-  {
-    "id": "q05",
-    "query": "hotend temperature spike aagudhu, thermal runaway alarm",
-    "machine_id": "printer-a3",
-    "fault_id": "hotend_thermistor"
-  },
-  {
-    "id": "q06",
-    "query": "resin tank la FEP cloudy aagudhu, print stick aagudhu",
-    "machine_id": "resin-2",
-    "fault_id": "resin_fep"
-  },
-  {
-    "id": "q07",
-    "query": "resin print fail aagudhu, LCD dead pixel irukku",
-    "machine_id": "",
-    "fault_id": "resin_lcd"
-  },
-  {
-    "id": "q08",
-    "query": "filament dryer heat aagala, filament wet ah irukku",
-    "machine_id": "filament-dryer-2",
-    "fault_id": "dryer_heater"
-  },
-  {
-    "id": "q09",
-    "query": "nozzle clog aagudhu, filament varala",
-    "machine_id": "printer-a4",
-    "fault_id": "nozzle_clog"
-  },
-  {
-    "id": "q10",
-    "query": "bed la print warp aagudhu, corner lift",
-    "machine_id": "printer-a5",
-    "fault_id": "bed_adhesion"
-  },
-  {
-    "id": "q11",
-    "query": "print shift aagudhu, belt loose pola",
-    "machine_id": "fdm-xl-2",
-    "fault_id": "layer_shift"
-  },
-  {
-    "id": "q12",
-    "query": "bowden tube la jam aagudhu, extruder skip",
-    "machine_id": "printer-a4",
-    "fault_id": "extruder_jam"
-  },
-  {
-    "id": "q13",
-    "query": "hotend la burning smell varudhu, heater error",
-    "machine_id": "printer-a5",
-    "fault_id": "hotend_thermistor"
-  },
-  {
-    "id": "q14",
-    "query": "resin print fail aagudhu, FEP film pochu",
-    "machine_id": "resin-2",
-    "fault_id": "resin_fep"
-  },
-  {
-    "id": "q15",
-    "query": "resin la exposure uneven, LCD maathanum",
-    "machine_id": "resin-1",
-    "fault_id": "resin_lcd"
-  },
-  {
-    "id": "q16",
-    "query": "dryer la heat varala, humidity high",
-    "machine_id": "filament-dryer-2",
-    "fault_id": "dryer_heater"
-  },
-  {
-    "id": "q17",
-    "query": "nozzle clog aagudhu, filament varala",
-    "machine_id": "printer-a4",
-    "fault_id": "nozzle_clog"
-  },
-  {
-    "id": "q18",
-    "query": "resin print fail aagudhu, FEP film pochu",
-    "machine_id": "resin-2",
-    "fault_id": "resin_fep"
-  },
-  {
-    "id": "q19",
-    "query": "print shift aagudhu, belt loose pola",
-    "machine_id": "printer-a6",
-    "fault_id": "layer_shift"
-  },
-  {
-    "id": "q20",
-    "query": "bed la print warp aagudhu, corner lift",
-    "machine_id": "printer-a6",
-    "fault_id": "bed_adhesion"
-  }
+  {"id": "q01", "query": "CNC 3 spindle la vibration sound varudhu coolant um leak aagudhu", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "ta"},
+  {"id": "q02", "query": "CNC 3 la spindle bearing play irukku, finish la chatter marks", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "ta"},
+  {"id": "q03", "query": "CNC three spindle vibration and coolant leak, bearing replace pannalamo", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "ta"},
+  {"id": "q04", "query": "CNC 8 spindle overheat aagudhu coolant flow illa", "machine_id": "CNC-8", "expected_source": "2026-04-02 (CNC-8)", "lang": "ta"},
+  {"id": "q05", "query": "CNC 1 la finish la chatter marks light vibration varudhu", "machine_id": "CNC-1", "expected_source": "2026-02-20 (CNC-1)", "lang": "ta"},
+  {"id": "q06", "query": "pump one shaft la coolant leak varudhu", "machine_id": "PUMP-1", "expected_source": "2026-05-15 (PUMP-1)", "lang": "ta"},
+  {"id": "q07", "query": "pump 2 hydraulic oil shaft la leak aagudhu", "machine_id": "PUMP-2", "expected_source": "2026-06-01 (PUMP-2)", "lang": "ta"},
+  {"id": "q08", "query": "loom 1 shuttle jam thread break aagudhu", "machine_id": "LOOM-1", "expected_source": "2026-06-18 (LOOM-1)", "lang": "ta"},
+  {"id": "q09", "query": "loom 2 belt slipping slow aagudhu", "machine_id": "LOOM-2", "expected_source": "2026-07-04 (LOOM-2)", "lang": "ta"},
+  {"id": "q10", "query": "CNC 5 bottom la coolant leak union loose ah", "machine_id": "CNC-5", "expected_source": "2026-07-22 (CNC-5)", "lang": "ta"},
+  {"id": "q11", "query": "CNC 2 high rpm la spindle noise varudhu", "machine_id": "CNC-2", "expected_source": "2026-08-09 (CNC-2)", "lang": "ta"},
+  {"id": "q12", "query": "loom 1 thread frequent ah break aagudhu shuttle rough", "machine_id": "LOOM-1", "expected_source": "2026-08-28 (LOOM-1)", "lang": "ta"},
+  {"id": "q13", "query": "CNC 6 control panel fuse blow machine dead", "machine_id": "CNC-6", "expected_source": "2026-09-10 (CNC-6)", "lang": "ta"},
+  {"id": "q14", "query": "pump 1 coolant pressure low scale irukku", "machine_id": "PUMP-1", "expected_source": "2026-10-01 (PUMP-1)", "lang": "ta"},
+  {"id": "q15", "query": "CNC 4 vibration and coolant drip varudhu", "machine_id": "CNC-4", "expected_source": "2026-10-20 (CNC-4)", "lang": "ta"},
+  {"id": "q16", "query": "spindle vibration with coolant loss manual procedure enna", "machine_id": "CNC-3", "expected_source": "CNC Mill Service Manual page 41", "lang": "ta"},
+  {"id": "q17", "query": "spindle bearing 6205 replacement torque lock nut procedure", "machine_id": "CNC-3", "expected_source": "CNC Mill Service Manual page 42", "lang": "en"},
+  {"id": "q18", "query": "coolant manifold union leak tighten procedure", "machine_id": "CNC-5", "expected_source": "CNC Mill Service Manual page 18", "lang": "en"},
+  {"id": "q19", "query": "coolant pump low pressure impeller scale seal", "machine_id": "PUMP-1", "expected_source": "Coolant Pump Manual page 7", "lang": "en"},
+  {"id": "q20", "query": "hydraulic oil pump shaft seal replacement", "machine_id": "PUMP-2", "expected_source": "Hydraulic Pump Manual page 23", "lang": "en"},
+  {"id": "q21", "query": "loom shuttle crack thread break picking cam", "machine_id": "LOOM-1", "expected_source": "Power Loom Manual page 12", "lang": "en"},
+  {"id": "q22", "query": "loom belt slipping V belt tension deflection", "machine_id": "LOOM-2", "expected_source": "Power Loom Manual page 30", "lang": "en"},
+  {"id": "q23", "query": "Murugan chat la bearing dhaan problem nu sonnaanga", "machine_id": "CNC-3", "expected_source": "Repair chat 2026-03-12 (Murugan)", "lang": "ta"},
+  {"id": "q24", "query": "Arun fuse blow machine dead repair chat", "machine_id": "CNC-6", "expected_source": "Repair chat 2026-09-10 (Arun)", "lang": "ta"},
+  {"id": "q25", "query": "CNC 3 spindle sound adikkudhu", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "ta"},
+  {"id": "q26", "query": "pump 1 la pressure kammi coolant", "machine_id": "PUMP-1", "expected_source": "2026-10-01 (PUMP-1)", "lang": "ta"},
+  {"id": "q27", "query": "loom 2 la belt slip slow speed", "machine_id": "LOOM-2", "expected_source": "2026-07-04 (LOOM-2)", "lang": "ta"},
+  {"id": "q28", "query": "CNC 6 panel dead fuse trip aagudhu", "machine_id": "CNC-6", "expected_source": "2026-09-10 (CNC-6)", "lang": "ta"},
+  {"id": "q29", "query": "CNC 4 vibration coolant drip bearing seal", "machine_id": "CNC-4", "expected_source": "2026-10-20 (CNC-4)", "lang": "ta"},
+  {"id": "q30", "query": "loom 1 shuttle crack warp tension", "machine_id": "LOOM-1", "expected_source": "2026-06-18 (LOOM-1)", "lang": "ta"},
+  {"id": "q31", "query": "CNC 3 coolant seal leak spindle bearing 6205", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "ta"},
+  {"id": "q32", "query": "pump 2 hot oil leak isolate pannanum", "machine_id": "PUMP-2", "expected_source": "2026-06-01 (PUMP-2)", "lang": "ta"},
+  {"id": "q33", "query": "CNC 3 spindle mein vibration hai coolant leak ho raha hai", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "hi"},
+  {"id": "q34", "query": "pump 1 shaft se coolant leak ho raha hai", "machine_id": "PUMP-1", "expected_source": "2026-05-15 (PUMP-1)", "lang": "hi"},
+  {"id": "q35", "query": "loom 2 belt slip ho raha hai machine slow hai", "machine_id": "LOOM-2", "expected_source": "2026-07-04 (LOOM-2)", "lang": "hi"},
+  {"id": "q36", "query": "CNC 6 fuse jal gaya machine band hai", "machine_id": "CNC-6", "expected_source": "2026-09-10 (CNC-6)", "lang": "hi"},
+  {"id": "q37", "query": "loom 1 shuttle jam ho gaya thread toot raha hai", "machine_id": "LOOM-1", "expected_source": "2026-06-18 (LOOM-1)", "lang": "hi"},
+  {"id": "q38", "query": "CNC 3 spindle lo vibration undi coolant leak avuthundi", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "te"},
+  {"id": "q39", "query": "pump 1 shaft nundi coolant leak avuthundi", "machine_id": "PUMP-1", "expected_source": "2026-05-15 (PUMP-1)", "lang": "te"},
+  {"id": "q40", "query": "loom 2 belt slip avuthundi machine slow ga undi", "machine_id": "LOOM-2", "expected_source": "2026-07-04 (LOOM-2)", "lang": "te"},
+  {"id": "q41", "query": "CNC 6 panel lo fuse poyindi machine dead ayindi", "machine_id": "CNC-6", "expected_source": "2026-09-10 (CNC-6)", "lang": "te"},
+  {"id": "q42", "query": "loom 1 shuttle jam ayindi thread cut avuthundi", "machine_id": "LOOM-1", "expected_source": "2026-06-18 (LOOM-1)", "lang": "te"},
+  {"id": "q43", "query": "CNC 8 spindle garam ho raha hai coolant flow nahi hai", "machine_id": "CNC-8", "expected_source": "2026-04-02 (CNC-8)", "lang": "hi"},
+  {"id": "q44", "query": "pump 2 hydraulic oil shaft se leak ho raha hai", "machine_id": "PUMP-2", "expected_source": "2026-06-01 (PUMP-2)", "lang": "hi"},
+  {"id": "q45", "query": "CNC 2 high rpm pe spindle noise aa raha hai", "machine_id": "CNC-2", "expected_source": "2026-08-09 (CNC-2)", "lang": "hi"},
+  {"id": "q46", "query": "pump 2 hydraulic oil shaft nundi leak avuthundi", "machine_id": "PUMP-2", "expected_source": "2026-06-01 (PUMP-2)", "lang": "te"},
+  {"id": "q47", "query": "CNC 8 spindle overheat avuthundi coolant flow ledu", "machine_id": "CNC-8", "expected_source": "2026-04-02 (CNC-8)", "lang": "te"},
+  {"id": "q48", "query": "CNC 2 high rpm lo spindle noise vasthundi", "machine_id": "CNC-2", "expected_source": "2026-08-09 (CNC-2)", "lang": "te"},
+  {"id": "q49", "query": "CNC 3 has spindle vibration and a coolant leak", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "en"},
+  {"id": "q50", "query": "Pump 1 is leaking coolant at the shaft", "machine_id": "PUMP-1", "expected_source": "2026-05-15 (PUMP-1)", "lang": "en"},
+  {"id": "q51", "query": "CNC 3 spindle alli vibration ide, coolant leak aagthide", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "kn"},
+  {"id": "q52", "query": "pump 1 shaft inda coolant leak aagthide", "machine_id": "PUMP-1", "expected_source": "2026-05-15 (PUMP-1)", "lang": "kn"},
+  {"id": "q53", "query": "loom 1 shuttle jam aagide, thread break aagthide", "machine_id": "LOOM-1", "expected_source": "2026-06-18 (LOOM-1)", "lang": "kn"},
+  {"id": "q54", "query": "loom 2 belt slip aagthide", "machine_id": "LOOM-2", "expected_source": "2026-07-04 (LOOM-2)", "lang": "kn"},
+  {"id": "q55", "query": "CNC 6 panel alli fuse hogide machine dead", "machine_id": "CNC-6", "expected_source": "2026-09-10 (CNC-6)", "lang": "kn"},
+  {"id": "q56", "query": "pump 2 hydraulic oil seal leak aagthide", "machine_id": "PUMP-2", "expected_source": "2026-06-01 (PUMP-2)", "lang": "kn"},
+  {"id": "q57", "query": "CNC 8 spindle overheat aagthide coolant flow illa", "machine_id": "CNC-8", "expected_source": "2026-04-02 (CNC-8)", "lang": "kn"},
+  {"id": "q58", "query": "CNC 2 high rpm alli spindle noise bartide", "machine_id": "CNC-2", "expected_source": "2026-08-09 (CNC-2)", "lang": "kn"},
+  {"id": "q59", "query": "CNC 3 spindle il vibration undu, coolant leak aakunnu", "machine_id": "CNC-3", "expected_source": "2026-03-12 (CNC-3)", "lang": "ml"},
+  {"id": "q60", "query": "pump 1 shaft il ninnu coolant leak aakunnu", "machine_id": "PUMP-1", "expected_source": "2026-05-15 (PUMP-1)", "lang": "ml"},
+  {"id": "q61", "query": "loom 1 shuttle jam aayi, thread break aakunnu", "machine_id": "LOOM-1", "expected_source": "2026-06-18 (LOOM-1)", "lang": "ml"},
+  {"id": "q62", "query": "loom 2 belt slip aakunnu", "machine_id": "LOOM-2", "expected_source": "2026-07-04 (LOOM-2)", "lang": "ml"},
+  {"id": "q63", "query": "CNC 6 panel il fuse poyi, machine dead aayi", "machine_id": "CNC-6", "expected_source": "2026-09-10 (CNC-6)", "lang": "ml"},
+  {"id": "q64", "query": "pump 2 hydraulic oil shaft leak undu", "machine_id": "PUMP-2", "expected_source": "2026-06-01 (PUMP-2)", "lang": "ml"},
+  {"id": "q65", "query": "CNC 5 adiyil coolant leak undu", "machine_id": "CNC-5", "expected_source": "2026-07-22 (CNC-5)", "lang": "ml"},
+  {"id": "q66", "query": "CNC 4 vibration um coolant drip um undu", "machine_id": "CNC-4", "expected_source": "2026-10-20 (CNC-4)", "lang": "ml"},
+  {"id": "q67", "query": "Loom 1 shuttle is jammed and the thread keeps breaking", "machine_id": "LOOM-1", "expected_source": "2026-06-18 (LOOM-1)", "lang": "en"},
+  {"id": "q68", "query": "Loom 2 belt is slipping and the loom is slow", "machine_id": "LOOM-2", "expected_source": "2026-07-04 (LOOM-2)", "lang": "en"},
+  {"id": "q69", "query": "CNC 6 control panel fuse blew, machine is dead", "machine_id": "CNC-6", "expected_source": "2026-09-10 (CNC-6)", "lang": "en"},
+  {"id": "q70", "query": "loom 1 mein shuttle jam ho gaya", "machine_id": "LOOM-1", "expected_source": "2026-06-18 (LOOM-1)", "lang": "hi"},
+  {"id": "q71", "query": "CNC 5 ke neeche coolant tapak raha hai", "machine_id": "CNC-5", "expected_source": "2026-07-22 (CNC-5)", "lang": "hi"},
+  {"id": "q72", "query": "pump 1 mein coolant pressure kam hai", "machine_id": "PUMP-1", "expected_source": "2026-10-01 (PUMP-1)", "lang": "hi"},
+  {"id": "q73", "query": "CNC 4 lo vibration mariyu coolant drip undi", "machine_id": "CNC-4", "expected_source": "2026-10-20 (CNC-4)", "lang": "te"},
+  {"id": "q74", "query": "CNC 5 kinda coolant leak avuthundi", "machine_id": "CNC-5", "expected_source": "2026-07-22 (CNC-5)", "lang": "te"},
+  {"id": "q75", "query": "pump 1 lo coolant pressure takkuva ga undi", "machine_id": "PUMP-1", "expected_source": "2026-10-01 (PUMP-1)", "lang": "te"},
+  {"id": "q76", "query": "CNC 4 alli vibration mattu coolant drip ide", "machine_id": "CNC-4", "expected_source": "2026-10-20 (CNC-4)", "lang": "kn"},
+  {"id": "q77", "query": "CNC 5 kelage coolant leak aagthide", "machine_id": "CNC-5", "expected_source": "2026-07-22 (CNC-5)", "lang": "kn"},
+  {"id": "q78", "query": "pump 1 alli coolant pressure kammi ide", "machine_id": "PUMP-1", "expected_source": "2026-10-01 (PUMP-1)", "lang": "kn"},
+  {"id": "q79", "query": "CNC 2 high rpm il spindle noise undu", "machine_id": "CNC-2", "expected_source": "2026-08-09 (CNC-2)", "lang": "ml"},
+  {"id": "q80", "query": "CNC 8 spindle choodakunnu coolant flow illa", "machine_id": "CNC-8", "expected_source": "2026-04-02 (CNC-8)", "lang": "ml"}
 ]
